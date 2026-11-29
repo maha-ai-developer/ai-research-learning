@@ -2573,6 +2573,8 @@ class TeachingResponse:
     uncertainty_and_limits: str
     source_citations: Tuple[CurriculumCitation, ...]
     created_at: str
+    ai_reasoning_notes: Optional[str] = None
+    ai_provider_metadata: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -2593,6 +2595,13 @@ class TeachingResponse:
             "socratic_questions": list(self.socratic_questions),
             "uncertainty_and_limits": self.uncertainty_and_limits,
             "source_citations": [c.to_dict() for c in self.source_citations],
+            "ai_reasoning_notes": self.ai_reasoning_notes,
+            "ai_provider_metadata": dict(self.ai_provider_metadata),
+            "epistemic_evidence_separation": {
+                "primary_citation_count": sum(1 for c in self.source_citations if c.chunk_id),
+                "metadata_citation_count": sum(1 for c in self.source_citations if not c.chunk_id),
+                "ai_generated_interpretation_present": bool(self.ai_reasoning_notes),
+            },
             "created_at": self.created_at,
         }
 
@@ -2738,6 +2747,16 @@ class AssessmentEvaluation:
             "score": self.score,
             "score_band": self.score_band,
             "passed": self.passed,
+            "answer_correctness": bool(self.score >= 0.75),
+            "explanation_quality": (
+                "COMPLETE" if self.passed else ("PARTIAL" if self.score >= 0.40 else "NEEDS_DETAIL")
+            ),
+            "reasoning_quality": (
+                "MISCONCEPTION_FLAGGED"
+                if self.detected_misconceptions
+                else ("SOUND" if self.passed else "DEVELOPING")
+            ),
+            "demonstrated_mastery": self.complete_lesson_mastery_claimed,
             "complete_lesson_mastery_claimed": self.complete_lesson_mastery_claimed,
             "mastery_disclaimer": self.mastery_disclaimer,
             "evaluation_mode": self.evaluation_mode,
@@ -3544,10 +3563,12 @@ class TeachingAgent:
         tool_registry: ToolRegistry,
         ecosystem_service: SourceEcosystemService,
         concept_graph: Optional[ConceptGraph] = None,
+        generation_provider: Optional[Any] = None,
     ) -> None:
         self.tool_registry = tool_registry
         self.ecosystem_service = ecosystem_service
         self.concept_graph = concept_graph or build_default_concept_graph()
+        self.generation_provider = generation_provider
 
     def _build_prerequisite_bridges(
         self,
@@ -3849,6 +3870,49 @@ class TeachingAgent:
                         "Primary chunk citations (`[chk_...]`) verify the core architectural/theoretical claims; analogies and Socratic prompts are pedagogical scaffolding built on top of those cited sources."
                     )
 
+            ai_reasoning_notes: Optional[str] = None
+            ai_provider_meta: Dict[str, Any] = {
+                "provider_name": "retrieval_only",
+                "model_name": "none",
+                "epistemic_status": "DETERMINISTIC_SYNTHESIS",
+                "used_live_llm": False,
+            }
+            if (
+                self.generation_provider is not None
+                and hasattr(self.generation_provider, "is_configured")
+                and self.generation_provider.is_configured()
+                and prioritized_chunks
+            ):
+                try:
+                    from .rag import RAGPromptInput
+
+                    depth_prompt = (
+                        f"[Depth={request.explanation_depth.value}] For lesson '{lesson.title}': "
+                        f"{request.learner_question}"
+                    )
+                    gen_payload = self.generation_provider.generate_grounded_answer(
+                        RAGPromptInput(
+                            question=depth_prompt,
+                            retrieved_chunks=list(prioritized_chunks),
+                        )
+                    )
+                    ai_reasoning_notes = str(gen_payload.answer_text or "").strip() or None
+                    ai_provider_meta = {
+                        "provider_name": gen_payload.provider_name,
+                        "model_name": gen_payload.model_name,
+                        "cited_chunk_ids": list(gen_payload.cited_chunk_ids),
+                        "epistemic_status": "GENERATED_INTERPRETATION",
+                        "used_live_llm": True,
+                    }
+                except Exception as exc:
+                    ai_provider_meta = {
+                        "provider_name": getattr(self.generation_provider, "provider_name", "unknown"),
+                        "model_name": getattr(self.generation_provider, "model_name", "unknown"),
+                        "epistemic_status": "DETERMINISTIC_FALLBACK_ON_PROVIDER_ERROR",
+                        "used_live_llm": False,
+                        "fallback_reason": str(exc)[:240],
+                    }
+
             return TeachingResponse(
                 interaction_id=interaction_id,
                 run_id=run_state.run_id,
@@ -3868,6 +3932,8 @@ class TeachingAgent:
                 uncertainty_and_limits=" ".join(uncertainty_notes),
                 source_citations=tuple(citations),
                 created_at=now_iso,
+                ai_reasoning_notes=ai_reasoning_notes,
+                ai_provider_metadata=ai_provider_meta,
             )
 
         return record_step(
@@ -4037,9 +4103,11 @@ class AssessmentAgent:
         *,
         tool_registry: ToolRegistry,
         concept_graph: Optional[ConceptGraph] = None,
+        reasoning_provider: Optional[Any] = None,
     ) -> None:
         self.tool_registry = tool_registry
         self.concept_graph = concept_graph or build_default_concept_graph()
+        self.reasoning_provider = reasoning_provider
 
     def build_exercises_for_lesson(
         self,
@@ -4409,6 +4477,29 @@ class AssessmentAgent:
                 f"{run_state.run_id}:{learner_id}:{curriculum_id}:{target_ex.exercise_id}:{cleaned_answer}:{now_iso}".encode("utf-8")
             ).hexdigest()[:12]
 
+            optional_llm_feedback: Optional[str] = None
+            eval_mode = "DETERMINISTIC_RUBRIC_ONLY"
+            if (
+                self.reasoning_provider is not None
+                and hasattr(self.reasoning_provider, "is_configured")
+                and self.reasoning_provider.is_configured()
+                and getattr(self.reasoning_provider, "provider_name", "") not in ("", "deterministic_rubric")
+            ):
+                try:
+                    missing_all = [m for ce in crit_evals for m in ce.missing_concepts]
+                    critique = self.reasoning_provider.critique_reasoning(
+                        exercise_title=target_ex.title,
+                        prompt=target_ex.prompt,
+                        submitted_answer=cleaned_answer,
+                        deterministic_score=final_score,
+                        missing_concepts=missing_all,
+                    )
+                    optional_llm_feedback = critique.advisory_feedback
+                    eval_mode = "DETERMINISTIC_PLUS_OPTIONAL_LLM"
+                except Exception:
+                    optional_llm_feedback = None
+                    eval_mode = "DETERMINISTIC_RUBRIC_ONLY"
+
             return AssessmentEvaluation(
                 attempt_id=f"att_{ahash}",
                 run_id=run_state.run_id,
@@ -4424,9 +4515,9 @@ class AssessmentAgent:
                 passed=passed,
                 complete_lesson_mastery_claimed=False,
                 mastery_disclaimer=SINGLE_EXERCISE_MASTERY_DISCLAIMER,
-                evaluation_mode="DETERMINISTIC_RUBRIC_ONLY",
+                evaluation_mode=eval_mode,
                 deterministic_feedback="\n".join(feedback_lines),
-                optional_llm_feedback=None,
+                optional_llm_feedback=optional_llm_feedback,
                 criterion_evaluations=tuple(crit_evals),
                 detected_misconceptions=tuple(detected_misconceptions),
                 demonstrated_objectives=tuple(demonstrated_objs),
@@ -5788,10 +5879,12 @@ class PlatformOrchestrator:
         chroma_dir: Optional[Path] = None,
         progress_db_path: Optional[Path | str] = None,
         execution_policy: Optional[ExecutionPolicy] = None,
+        provider_registry: Optional[Any] = None,
     ) -> None:
         self.db_path = Path(db_path or DEFAULT_RUNTIME_DB_PATH).resolve()
         self.chroma_dir = Path(chroma_dir or DEFAULT_CHROMA_DIR).resolve()
         self.execution_policy = execution_policy or ExecutionPolicy()
+        self.provider_registry = provider_registry
 
         self.ecosystem_service = SourceEcosystemService(self.db_path)
         self.concept_graph = build_default_concept_graph()
@@ -5824,10 +5917,16 @@ class PlatformOrchestrator:
             tool_registry=self.tool_registry,
             ecosystem_service=self.ecosystem_service,
             concept_graph=self.concept_graph,
+            generation_provider=(
+                provider_registry.generation_provider if provider_registry is not None else None
+            ),
         )
         self.assessment_agent = AssessmentAgent(
             tool_registry=self.tool_registry,
             concept_graph=self.concept_graph,
+            reasoning_provider=(
+                provider_registry.assessment_provider if provider_registry is not None else None
+            ),
         )
         self.learning_progress_agent = LearningProgressAgent(
             tool_registry=self.tool_registry,
@@ -6382,12 +6481,33 @@ class CurriculumManagementService:
         chroma_dir: Optional[Path] = None,
         progress_db_path: Optional[Path | str] = None,
         orchestrator: Optional[PlatformOrchestrator] = None,
+        provider_registry: Optional[Any] = None,
     ) -> None:
+        if provider_registry is None and orchestrator is None:
+            from .providers import RuntimeProviderRegistry
+
+            provider_registry = RuntimeProviderRegistry.from_env()
         self.orchestrator = orchestrator or PlatformOrchestrator(
             db_path=db_path,
             chroma_dir=chroma_dir,
             progress_db_path=progress_db_path,
+            provider_registry=provider_registry,
         )
+        if self.orchestrator.provider_registry is None:
+            if provider_registry is None:
+                from .providers import RuntimeProviderRegistry
+
+                provider_registry = RuntimeProviderRegistry.from_env()
+            self.orchestrator.provider_registry = provider_registry
+        from .learning_experience import (
+            KnowledgeDiagnosticService,
+            LearningLabService,
+            ProductStateStore,
+        )
+
+        self.product_store = ProductStateStore(self.orchestrator.progress_store.db_path)
+        self.diagnostic_service = KnowledgeDiagnosticService(self.product_store)
+        self.lab_service = LearningLabService(self.product_store)
 
     def list_agents(self, *, include_platform_intelligence: bool = False) -> Dict[str, Any]:
         catalog = get_logical_agent_catalog(
@@ -6436,6 +6556,63 @@ class CurriculumManagementService:
         return {
             "run": run_state.to_dict(),
             "curriculum": plan.to_dict(),
+        }
+
+    def generate_personalized_goal_curriculum(
+        self,
+        *,
+        learner_id: str,
+        learner_goal: str,
+        existing_knowledge: Optional[Mapping[str, Any]] = None,
+        desired_depth: str = "research_level",
+        diagnostic_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        goal_rec = self.product_store.create_goal(
+            learner_id=learner_id,
+            goal_text=learner_goal,
+            existing_knowledge=existing_knowledge,
+            desired_depth=desired_depth,
+        )
+        run_state, plan = self.orchestrator.run_learning_planner(goal_rec["goal_text"])
+        assert plan is not None
+        self.product_store.link_goal_curriculum(goal_rec["goal_id"], plan.curriculum_id)
+        goal_rec = self.product_store.get_goal(goal_rec["goal_id"]) or goal_rec
+        diagnostic = (
+            self.product_store.get_diagnostic(diagnostic_id)
+            if diagnostic_id
+            else (self.product_store.list_diagnostics_for_learner(learner_id, limit=1) or [None])[0]
+        )
+        return {
+            "goal": goal_rec,
+            "diagnostic": diagnostic,
+            "run": run_state.to_dict(),
+            "curriculum": plan.to_dict(),
+        }
+
+    def get_learner_dashboard(self, *, learner_id: str) -> Dict[str, Any]:
+        profile = self.product_store.get_or_create_profile(learner_id)
+        goals = self.product_store.list_goals(profile.learner_id, limit=10)
+        diagnostics = self.product_store.list_diagnostics_for_learner(profile.learner_id, limit=5)
+        curricula = self.list_curricula(limit=10, offset=0)
+        active_curriculum_id = None
+        if goals and goals[0].get("curriculum_id"):
+            active_curriculum_id = goals[0]["curriculum_id"]
+        elif curricula["items"]:
+            active_curriculum_id = curricula["items"][0]["curriculum_id"]
+        active_progress = (
+            self.get_curriculum_progress(active_curriculum_id, learner_id=profile.learner_id)
+            if active_curriculum_id
+            else None
+        )
+        lab_history = self.product_store.list_lab_history(profile.learner_id, limit=5)
+        return {
+            "learner_profile": profile.to_dict(),
+            "goals": goals,
+            "latest_diagnostic": diagnostics[0] if diagnostics else None,
+            "curricula_summary": curricula,
+            "active_curriculum_id": active_curriculum_id,
+            "active_progress": active_progress,
+            "recent_lab_experiments": lab_history,
         }
 
     def get_run_status(self, run_id: str) -> Optional[Dict[str, Any]]:
@@ -6526,6 +6703,8 @@ class CurriculumManagementService:
             plan=plan,
             target_lesson_id=lesson.lesson_id,
         )
+        from .learning_experience import get_lesson_mathematical_perspectives
+
         return {
             "curriculum_id": plan.curriculum_id,
             "curriculum_title": plan.title,
@@ -6534,6 +6713,9 @@ class CurriculumManagementService:
             "progress": progress.to_dict(),
             "teaching_history": interactions,
             "next_recommendation": summary.next_recommendation.to_dict(),
+            "mathematical_perspectives": get_lesson_mathematical_perspectives(
+                lesson.lesson_id, lesson.concept_id
+            ),
         }
 
     def open_lesson(

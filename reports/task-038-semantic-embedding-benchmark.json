@@ -1,0 +1,362 @@
+{
+  "experiment_id": "task038_semantic_vs_deterministic_embedding_benchmark",
+  "executed_at": "2026-11-29T09:15:37Z",
+  "source_database": "/home/pi/Projects/ai-research-learning/data/runtime/task012_pilot.sqlite",
+  "runtime_database_mutated": false,
+  "runtime_chroma_mutated": false,
+  "query_count": 6,
+  "top_k": 3,
+  "deterministic_baseline": {
+    "provider_name": "local_deterministic",
+    "model_name": "token-hash-bow-v1",
+    "dimensions": 128,
+    "is_semantic": false,
+    "indexed_chunks": 18,
+    "top_k": 3,
+    "recall_at_1": 0.6667,
+    "recall_at_3": 0.8333,
+    "precision_at_3": 0.5,
+    "mrr": 0.75,
+    "citation_correctness_rate": 1.0,
+    "indexing_latency_ms": 6.42,
+    "avg_query_latency_ms": 1.93,
+    "estimated_ingest_tokens": 2062,
+    "estimated_avg_query_tokens": 25.33,
+    "estimated_ingest_cost_usd": 0.0,
+    "estimated_cost_per_query_usd": 0.0,
+    "cost_basis_note": "Local CPU hashing ($0 external API cost)",
+    "per_query_results": [
+      {
+        "query_id": "bench_q1_backprop_chain_rule",
+        "expected_resource_ids": [
+          "res_24d64fe06f34c722"
+        ],
+        "top_hit_chunk_ids": [
+          "chk_0a6023ab662bc6b4",
+          "chk_0defbb8fe8944c71",
+          "chk_258896475e232c3d"
+        ],
+        "top_hit_resource_ids": [
+          "res_24d64fe06f34c722",
+          "res_24d64fe06f34c722",
+          "res_24d64fe06f34c722"
+        ],
+        "top_scores": [
+          0.3906,
+          0.2692,
+          0.1997
+        ],
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "precision_at_k": 1.0,
+        "latency_ms": 3.88
+      },
+      {
+        "query_id": "bench_q2_dropout_coadaptation",
+        "expected_resource_ids": [
+          "res_ab5dba0c12050d69"
+        ],
+        "top_hit_chunk_ids": [
+          "chk_364466882e422f57",
+          "chk_79ddf8d5602675a3",
+          "chk_f38d9214a536ff59"
+        ],
+        "top_hit_resource_ids": [
+          "res_ab5dba0c12050d69",
+          "res_ab5dba0c12050d69",
+          "res_0b4b872c018ccdcc"
+        ],
+        "top_scores": [
+          0.3378,
+          0.2145,
+          0.1655
+        ],
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "precision_at_k": 0.6667,
+        "latency_ms": 1.82
+      },
+      {
+        "query_id": "bench_q3_resnet_degradation",
+        "expected_resource_ids": [
+          "res_200d1687405c7db9"
+        ],
+        "top_hit_chunk_ids": [
+          "chk_3c549b1da926ac49",
+          "chk_6307d5af3393ec0c",
+          "chk_364466882e422f57"
+        ],
+        "top_hit_resource_ids": [
+          "res_dd13dd0076cd4a6e",
+          "res_200d1687405c7db9",
+          "res_ab5dba0c12050d69"
+        ],
+        "top_scores": [
+          0.2416,
+          0.2362,
+          0.2203
+        ],
+        "hit_at_1": false,
+        "hit_at_k": true,
+        "precision_at_k": 0.3333,
+        "latency_ms": 1.6
+      },
+      {
+        "query_id": "bench_q4_bahdanau_alignment",
+        "expected_resource_ids": [
+          "res_0b4b872c018ccdcc"
+        ],
+        "top_hit_chunk_ids": [
+          "chk_cbf933bd5853089c",
+          "chk_fb78852dfe1044b4",
+          "chk_473fcba29c29f97a"
+        ],
+        "top_hit_resource_ids": [
+          "res_0b4b872c018ccdcc",
+          "res_0b4b872c018ccdcc",
+          "res_a475a00509c48269"
+        ],
+        "top_scores": [
+          0.415,
+          0.4024,
+          0.2453
+        ],
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "precision_at_k": 0.6667,
+        "latency_ms": 1.47
+      },
+      {
+        "query_id": "bench_q5_transformer_parallel",
+        "expected_resource_ids": [
+          "res_a475a00509c48269"
+        ],
+        "top_hit_chunk_ids": [
+          "chk_473fcba29c29f97a",
+          "chk_6307d5af3393ec0c",
+          "chk_0a6023ab662bc6b4"
+        ],
+        "top_hit_resource_ids": [
+          "res_a475a00509c48269",
+          "res_200d1687405c7db9",
+          "res_24d64fe06f34c722"
+        ],
+        "top_scores": [
+          0.4082,
+          0.1519,
+          0.1086
+        ],
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "precision_at_k": 0.3333,
+        "latency_ms": 1.43
+      },
+      {
+        "query_id": "bench_q6_boltzmann_energy",
+        "expected_resource_ids": [
+          "res_dd13dd0076cd4a6e"
+        ],
+        "top_hit_chunk_ids": [
+          "chk_fb78852dfe1044b4",
+          "chk_0a6023ab662bc6b4",
+          "chk_473fcba29c29f97a"
+        ],
+        "top_hit_resource_ids": [
+          "res_0b4b872c018ccdcc",
+          "res_24d64fe06f34c722",
+          "res_a475a00509c48269"
+        ],
+        "top_scores": [
+          0.1571,
+          0.1406,
+          0.1167
+        ],
+        "hit_at_1": false,
+        "hit_at_k": false,
+        "precision_at_k": 0.0,
+        "latency_ms": 1.4
+      }
+    ]
+  },
+  "semantic_validation_status": "VERIFIED",
+  "semantic_candidate": {
+    "provider_name": "gemini",
+    "model_name": "gemini-embedding-2",
+    "dimensions": 128,
+    "is_semantic": true,
+    "indexed_chunks": 18,
+    "top_k": 3,
+    "recall_at_1": 1.0,
+    "recall_at_3": 1.0,
+    "precision_at_3": 0.8889,
+    "mrr": 1.0,
+    "citation_correctness_rate": 1.0,
+    "indexing_latency_ms": 19790.56,
+    "avg_query_latency_ms": 1064.4,
+    "estimated_ingest_tokens": 2062,
+    "estimated_avg_query_tokens": 25.33,
+    "estimated_ingest_cost_usd": 0.0003093,
+    "estimated_cost_per_query_usd": 3.8e-06,
+    "cost_basis_note": "Reference rate $0.15 / 1M input tokens (estimate based on ~4 chars/token)",
+    "per_query_results": [
+      {
+        "query_id": "bench_q1_backprop_chain_rule",
+        "expected_resource_ids": [
+          "res_24d64fe06f34c722"
+        ],
+        "top_hit_chunk_ids": [
+          "chk_0a6023ab662bc6b4",
+          "chk_258896475e232c3d",
+          "chk_0defbb8fe8944c71"
+        ],
+        "top_hit_resource_ids": [
+          "res_24d64fe06f34c722",
+          "res_24d64fe06f34c722",
+          "res_24d64fe06f34c722"
+        ],
+        "top_scores": [
+          0.8471,
+          0.8303,
+          0.7821
+        ],
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "precision_at_k": 1.0,
+        "latency_ms": 752.54
+      },
+      {
+        "query_id": "bench_q2_dropout_coadaptation",
+        "expected_resource_ids": [
+          "res_ab5dba0c12050d69"
+        ],
+        "top_hit_chunk_ids": [
+          "chk_364466882e422f57",
+          "chk_79ddf8d5602675a3",
+          "chk_f38d9214a536ff59"
+        ],
+        "top_hit_resource_ids": [
+          "res_ab5dba0c12050d69",
+          "res_ab5dba0c12050d69",
+          "res_0b4b872c018ccdcc"
+        ],
+        "top_scores": [
+          0.895,
+          0.8314,
+          0.7747
+        ],
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "precision_at_k": 0.6667,
+        "latency_ms": 1153.69
+      },
+      {
+        "query_id": "bench_q3_resnet_degradation",
+        "expected_resource_ids": [
+          "res_200d1687405c7db9"
+        ],
+        "top_hit_chunk_ids": [
+          "chk_6307d5af3393ec0c",
+          "chk_819d87281b2a2264",
+          "chk_364466882e422f57"
+        ],
+        "top_hit_resource_ids": [
+          "res_200d1687405c7db9",
+          "res_200d1687405c7db9",
+          "res_ab5dba0c12050d69"
+        ],
+        "top_scores": [
+          0.9063,
+          0.8888,
+          0.8739
+        ],
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "precision_at_k": 0.6667,
+        "latency_ms": 960.54
+      },
+      {
+        "query_id": "bench_q4_bahdanau_alignment",
+        "expected_resource_ids": [
+          "res_0b4b872c018ccdcc"
+        ],
+        "top_hit_chunk_ids": [
+          "chk_cbf933bd5853089c",
+          "chk_fb78852dfe1044b4",
+          "chk_f38d9214a536ff59"
+        ],
+        "top_hit_resource_ids": [
+          "res_0b4b872c018ccdcc",
+          "res_0b4b872c018ccdcc",
+          "res_0b4b872c018ccdcc"
+        ],
+        "top_scores": [
+          0.9047,
+          0.8693,
+          0.8638
+        ],
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "precision_at_k": 1.0,
+        "latency_ms": 1278.78
+      },
+      {
+        "query_id": "bench_q5_transformer_parallel",
+        "expected_resource_ids": [
+          "res_a475a00509c48269"
+        ],
+        "top_hit_chunk_ids": [
+          "chk_473fcba29c29f97a",
+          "chk_f01c5990340cadda",
+          "chk_2436d59a2b39053b"
+        ],
+        "top_hit_resource_ids": [
+          "res_a475a00509c48269",
+          "res_a475a00509c48269",
+          "res_a475a00509c48269"
+        ],
+        "top_scores": [
+          0.9124,
+          0.8571,
+          0.8566
+        ],
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "precision_at_k": 1.0,
+        "latency_ms": 1082.71
+      },
+      {
+        "query_id": "bench_q6_boltzmann_energy",
+        "expected_resource_ids": [
+          "res_dd13dd0076cd4a6e"
+        ],
+        "top_hit_chunk_ids": [
+          "chk_e030fa031667493c",
+          "chk_3c549b1da926ac49",
+          "chk_41f22d9bb264fa27"
+        ],
+        "top_hit_resource_ids": [
+          "res_dd13dd0076cd4a6e",
+          "res_dd13dd0076cd4a6e",
+          "res_dd13dd0076cd4a6e"
+        ],
+        "top_scores": [
+          0.8591,
+          0.8503,
+          0.845
+        ],
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "precision_at_k": 1.0,
+        "latency_ms": 1158.16
+      }
+    ]
+  },
+  "semantic_error": null,
+  "delta_summary": {
+    "recall_at_1_delta": 0.3333,
+    "recall_at_3_delta": 0.1667,
+    "precision_at_3_delta": 0.3889,
+    "mrr_delta": 0.25,
+    "query_latency_delta_ms": 1062.47
+  }
+}
