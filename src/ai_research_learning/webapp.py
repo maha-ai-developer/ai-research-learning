@@ -1,27 +1,16 @@
-"""Unified Web Application UI for the Agent-First AI Research & Learning Platform (Task 036).
+"""Production Web Application UI for the AI Research & Learning Platform (Task 038).
 
-Visual Design System: "Scholarly Paper & Carbon Studio" (Editorial Research & Learning Design System)
------------------------------------------------------------------------------------------------------
-Independently researched and engineered for extended technical reading, mathematical/conceptual study,
-and platform-wide observability — inspired by DeepLearning.AI, Distill.pub, Semantic Scholar, and
-academic research monographs, while avoiding generic navy/cobalt templates:
-
-1. Light Mode (`data-theme="light"` — Warm Archival Paper & Terracotta/Pine):
-   - Canvas: Warm Alabaster Paper (`#FAF8F5`) to eliminate stark white glare during long study sessions.
-   - Surfaces: Crisp Ivory (`#FFFFFF`) and Warm Parchment (`#F3EFEA`) with Stone borders (`#E4DFD3`).
-   - Typography: Deep Charcoal Ink (`#18181B`, 15.8:1 AAA contrast) and Slate Umber (`#52525B`, 7.2:1 AAA).
-   - Primary Brand Accent: Deep Terracotta (`#C84B31`, 5.3:1 AA contrast) for interactive actions & focus.
-   - Secondary Research Accent: Botanical Viridian Pine (`#1E6F5C`) for verified citations & evidence tiers.
-
-2. Dark Mode (`data-theme="dark"` — Carbon Obsidian Studio & Warm Ember/Jade):
-   - Canvas: Neutral Carbon Obsidian (`#121316`) with zero navy/cobalt cast.
-   - Surfaces: Graphite Slate (`#1A1C20`) and Elevated Charcoal (`#23262D`) with `#2E323B` borders.
-   - Typography: Warm Parchment White (`#F4F3EF`) to prevent halation/astigmatism blur on dark surfaces.
-   - Primary Brand Accent: Warm Coral-Ember (`#E26D52`) paired with Luminous Jade (`#34A88E`).
-
-3. Persistent Theme Switching:
-   - Synchronized via `localStorage` (`ai_learning_theme`), falls back to `prefers-color-scheme`,
-     and updates `document.documentElement.dataset.theme` instantaneously without page reload.
+Preserves the "Scholarly Paper & Carbon Studio" Light/Dark design system (Task 036)
+and connects every product surface directly to versioned `/api/v1/*` backend endpoints
+shared with future Flutter mobile clients:
+- HOME: Personalized learning dashboard, active goal, diagnostic readiness, progress & next action
+- LEARN: Prerequisite diagnostic, My Learning path & DAG, Lesson Studio, Math Perspectives,
+         Teaching Agent across 5 depths, Exercises & Mastery assessment
+- RESEARCH: 9-stage Control Plane, Semantic & Metadata search (strict full-text vs metadata-only
+            provenance distinction), and 9-domain Syllabus Matrix
+- AI AGENTS: 5-Role Runtime Provider Health, 7 governed agents, and workflow run traces
+- LAB: Safe controlled Mathematical & Neural Network Learning Lab with SVG plots
+- PLATFORM INTELLIGENCE: Strictly read-only diagnostic Q&A & telemetry
 """
 
 from __future__ import annotations
@@ -65,13 +54,13 @@ DESIGN_SYSTEM_METADATA = {
 
 
 def render_learning_web_app_html() -> str:
-    """Return the self-contained HTML/CSS/JS unified web application served by LocalResearchLibraryAPI."""
+    """Return the self-contained responsive HTML/CSS/JS application served at `/` and `/app`."""
     return """<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Agent-First AI Learning Platform — Unified Research &amp; Learning Workspace</title>
+  <title>AI Research Learning Platform — Deep Understanding from First Principles</title>
   <script>
     (function() {
       try {
@@ -89,9 +78,6 @@ def render_learning_web_app_html() -> str:
     })();
   </script>
   <style>
-    /* ==========================================================================
-       Scholarly Paper & Carbon Studio — Light & Dark Theme Tokens
-       ========================================================================== */
     :root,
     html[data-theme="light"] {
       --bg-canvas: #FAF8F5;
@@ -166,7 +152,17 @@ def render_learning_web_app_html() -> str:
       transition: background-color 0.18s ease, color 0.18s ease;
     }
 
-    /* Top Brand & Navigation Shell */
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 0;
+      background: var(--accent-primary);
+      color: #fff;
+      padding: 0.45rem 0.75rem;
+      z-index: 100;
+    }
+    .skip-link:focus { left: 0.5rem; top: 0.5rem; }
+
     header.platform-header {
       background: var(--bg-header);
       border-bottom: 1px solid var(--border);
@@ -183,7 +179,7 @@ def render_learning_web_app_html() -> str:
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 1rem;
+      gap: 0.85rem;
     }
     .brand-title-group h1 {
       margin: 0;
@@ -193,13 +189,8 @@ def render_learning_web_app_html() -> str:
       color: var(--text-primary);
       letter-spacing: -0.01em;
     }
-    .brand-title-group h1 span.brand-accent {
-      color: var(--accent-primary);
-    }
-    .subtitle {
-      font-size: 0.84rem;
-      color: var(--text-secondary);
-    }
+    .brand-title-group h1 span.brand-accent { color: var(--accent-primary); }
+    .subtitle { font-size: 0.84rem; color: var(--text-secondary); }
     .header-controls {
       display: flex;
       align-items: center;
@@ -223,12 +214,8 @@ def render_learning_web_app_html() -> str:
       font-weight: 600;
       letter-spacing: 0.02em;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    button.nav-tab:hover {
-      background: var(--bg-surface-alt);
-      color: var(--text-primary);
-    }
+    button.nav-tab:hover { background: var(--bg-surface-alt); color: var(--text-primary); }
     button.nav-tab.active {
       background: var(--accent-primary-soft);
       color: var(--accent-primary);
@@ -243,34 +230,16 @@ def render_learning_web_app_html() -> str:
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
     }
-    button.theme-toggle:hover {
-      border-color: var(--accent-primary);
-      color: var(--accent-primary);
-    }
+    button.theme-toggle:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
 
-    /* Views & Workspace Grid */
-    .platform-view {
-      display: none;
-    }
-    .platform-view.active-view {
-      display: block;
-    }
-    .container-wide {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 1.25rem 1.5rem;
-    }
+    .platform-view { display: none; }
+    .platform-view.active-view { display: block; }
+    .container-wide { max-width: 1440px; margin: 0 auto; padding: 1.25rem 1.5rem; }
     .layout {
       display: grid;
-      grid-template-columns: 340px 1fr;
+      grid-template-columns: 350px 1fr;
       min-height: calc(100vh - 118px);
-    }
-    @media (max-width: 980px) {
-      .layout { grid-template-columns: 1fr; }
     }
     aside {
       background: var(--bg-sidebar);
@@ -278,15 +247,22 @@ def render_learning_web_app_html() -> str:
       padding: 1.15rem;
       overflow-y: auto;
     }
-    main {
+    main.learn-main {
       padding: 1.25rem;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 1.25rem;
     }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+    @media (max-width: 600px) {
+      header.platform-header, .container-wide, main.learn-main { padding: 0.75rem; }
+      button.nav-tab { padding: 0.35rem 0.6rem; font-size: 0.78rem; }
+    }
 
-    /* Cards, Grids, Typography */
     .card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
@@ -301,21 +277,9 @@ def render_learning_web_app_html() -> str:
       border-bottom: 1px solid var(--border);
       padding-bottom: 0.45rem;
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.1rem;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-    }
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0.9rem;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; }
     @media (max-width: 960px) {
       .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
     }
@@ -327,41 +291,34 @@ def render_learning_web_app_html() -> str:
       padding: 0.85rem 1rem;
     }
     .stat-box .stat-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-secondary);
       font-weight: 600;
     }
     .stat-box .stat-value {
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 700;
       color: var(--accent-primary);
       margin-top: 0.2rem;
     }
 
-    /* Forms & Buttons */
-    label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 0.25rem;
-    }
-    input[type="text"], textarea, select {
+    label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.25rem; }
+    input[type="text"], input[type="number"], textarea, select {
       width: 100%;
       background: var(--bg-canvas);
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
       border-radius: 6px;
-      padding: 0.55rem 0.7rem;
+      padding: 0.5rem 0.7rem;
       font-size: 0.9rem;
       font-family: var(--font-sans);
       margin-bottom: 0.65rem;
     }
-    input[type="text"]:focus, textarea:focus, select:focus {
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
       outline: 2px solid var(--accent-primary);
-      border-color: var(--accent-primary);
+      outline-offset: 2px;
     }
     button {
       background: var(--accent-primary);
@@ -372,20 +329,14 @@ def render_learning_web_app_html() -> str:
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.15s ease;
     }
-    button:hover {
-      background: var(--accent-primary-hover);
-    }
+    button:hover { background: var(--accent-primary-hover); }
     button.secondary {
       background: var(--bg-surface-alt);
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
     }
-    button.secondary:hover {
-      border-color: var(--accent-primary);
-      color: var(--accent-primary);
-    }
+    button.secondary:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
     button.chip-btn {
       background: var(--bg-surface-alt);
       color: var(--text-primary);
@@ -395,12 +346,8 @@ def render_learning_web_app_html() -> str:
       font-size: 0.78rem;
       margin: 0.2rem;
     }
-    button.chip-btn:hover {
-      border-color: var(--accent-primary);
-      color: var(--accent-primary);
-    }
+    button.chip-btn:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
 
-    /* Badges & Pills */
     .badge {
       display: inline-block;
       padding: 0.18rem 0.55rem;
@@ -411,34 +358,26 @@ def render_learning_web_app_html() -> str:
       color: var(--text-primary);
       border: 1px solid var(--border);
     }
-    .badge.COMPLETED, .badge.ACTIVE {
+    .badge.COMPLETED, .badge.ACTIVE, .badge.MASTERED {
       background: var(--success-bg);
       color: var(--success-text);
       border-color: transparent;
     }
-    .badge.PRACTICING, .badge.DISCOVERY_ONLY {
+    .badge.PRACTICING, .badge.DISCOVERY_ONLY, .badge.DEVELOPING {
       background: var(--warn-bg);
       color: var(--warn-text);
       border-color: transparent;
     }
-    .badge.IN_PROGRESS {
-      background: var(--info-bg);
-      color: var(--info-text);
-      border-color: transparent;
-    }
-    .badge.NOT_STARTED {
-      background: var(--bg-surface-alt);
-      color: var(--text-secondary);
-    }
+    .badge.IN_PROGRESS { background: var(--info-bg); color: var(--info-text); border-color: transparent; }
+    .badge.GAP { background: var(--danger-bg); color: var(--danger-text); border-color: transparent; }
 
     .lesson-item {
-      padding: 0.65rem 0.75rem;
+      padding: 0.6rem 0.75rem;
       border: 1px solid var(--border);
       border-radius: 8px;
       margin-bottom: 0.5rem;
       cursor: pointer;
       background: var(--bg-surface);
-      transition: border-color 0.15s ease, transform 0.1s ease;
     }
     .lesson-item:hover, .lesson-item.active {
       border-color: var(--accent-primary);
@@ -453,6 +392,23 @@ def render_learning_web_app_html() -> str:
       margin: 0.5rem 0;
       border-radius: 4px;
     }
+    .error-banner {
+      font-size: 0.84rem;
+      color: var(--danger-text);
+      background: var(--danger-bg);
+      border-left: 3px solid var(--danger-border);
+      padding: 0.6rem 0.85rem;
+      border-radius: 4px;
+      margin: 0.5rem 0;
+    }
+    .citation-chip {
+      font-size: 0.82rem;
+      background: var(--accent-secondary-soft);
+      border: 1px solid var(--accent-secondary);
+      border-radius: 6px;
+      padding: 0.45rem 0.7rem;
+      margin-bottom: 0.45rem;
+    }
     .prereq-edge {
       font-family: var(--font-mono);
       font-size: 0.8rem;
@@ -462,20 +418,7 @@ def render_learning_web_app_html() -> str:
       border-radius: 4px;
       margin-bottom: 0.35rem;
     }
-    .citation-chip {
-      font-size: 0.82rem;
-      background: var(--accent-secondary-soft);
-      border: 1px solid var(--accent-secondary);
-      border-radius: 6px;
-      padding: 0.4rem 0.65rem;
-      margin-bottom: 0.4rem;
-    }
-    .pipeline-stage-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      margin: 0.65rem 0;
-    }
+    .pipeline-stage-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.65rem 0; }
     .pipeline-stage-pill {
       background: var(--bg-surface-alt);
       border: 1px solid var(--border-strong);
@@ -483,24 +426,14 @@ def render_learning_web_app_html() -> str:
       padding: 0.4rem 0.65rem;
       font-size: 0.78rem;
     }
-    table.data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-      margin-top: 0.5rem;
-    }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.5rem; }
     table.data-table th, table.data-table td {
       border: 1px solid var(--border);
       padding: 0.5rem 0.65rem;
       text-align: left;
       vertical-align: top;
     }
-    table.data-table th {
-      background: var(--bg-surface-alt);
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-    ul { padding-left: 1.2rem; margin: 0.4rem 0; }
+    table.data-table th { background: var(--bg-surface-alt); font-weight: 600; color: var(--text-secondary); }
     code {
       font-family: var(--font-mono);
       font-size: 0.83em;
@@ -515,28 +448,29 @@ def render_learning_web_app_html() -> str:
       padding: 0.8rem;
       border-radius: 6px;
       border: 1px solid var(--border);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content-anchor">Skip to main workspace</a>
   <header class="platform-header">
     <div class="header-top-row">
       <div class="brand-title-group">
-        <h1><span class="brand-accent">AI Research</span> &amp; Agent-First Learning Platform</h1>
-        <div class="subtitle">Governed Multi-Source Library • Controlled Agent Runtime • Evidence-Grounded Curriculum • Read-Only Platform Intelligence</div>
+        <h1><span class="brand-accent">AI Research</span> &amp; First-Principles Learning Studio</h1>
+        <div class="subtitle">Personal-First • Evidence-Grounded • API-First &amp; Mobile-Ready (/api/v1)</div>
       </div>
       <div class="header-controls">
         <span id="active-learner-badge" class="badge">Learner: default_learner</span>
         <span id="active-curriculum-badge" class="badge">No Curriculum Loaded</span>
-        <button id="theme-toggle-btn" class="theme-toggle" onclick="toggleTheme()" title="Switch between Scholarly Paper (Light) and Carbon Studio (Dark) modes">
-          <span id="theme-toggle-label">Theme: Light / Dark</span>
+        <button id="theme-toggle-btn" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle Light or Dark Theme">
+          <span id="theme-toggle-label">Theme: Scholarly Light</span>
         </button>
       </div>
     </div>
     <nav class="primary-nav" aria-label="Primary Platform Navigation">
-      <button class="nav-tab" id="nav-btn-HOME" data-view="HOME" onclick="switchView('HOME')">HOME</button>
-      <button class="nav-tab active" id="nav-btn-LEARN" data-view="LEARN" onclick="switchView('LEARN')">LEARN</button>
+      <button class="nav-tab active" id="nav-btn-HOME" data-view="HOME" onclick="switchView('HOME')">HOME</button>
+      <button class="nav-tab" id="nav-btn-LEARN" data-view="LEARN" onclick="switchView('LEARN')">LEARN</button>
       <button class="nav-tab" id="nav-btn-RESEARCH" data-view="RESEARCH" onclick="switchView('RESEARCH')">RESEARCH</button>
       <button class="nav-tab" id="nav-btn-AI-AGENTS" data-view="AI AGENTS" onclick="switchView('AI AGENTS')">AI AGENTS</button>
       <button class="nav-tab" id="nav-btn-LAB" data-view="LAB" onclick="switchView('LAB')">LAB</button>
@@ -544,135 +478,140 @@ def render_learning_web_app_html() -> str:
     </nav>
   </header>
 
+  <div id="main-content-anchor"></div>
+
   <!-- ====================================================================
-       VIEW 1: HOME (Executive Platform Overview & Quick Launch)
+       VIEW 1: HOME (Personalized Learning Dashboard)
        ==================================================================== -->
-  <div id="view-HOME" class="platform-view container-wide">
+  <div id="view-HOME" class="platform-view active-view container-wide">
     <div class="card" style="margin-bottom: 1.15rem;">
-      <h2>Unified AI Research &amp; Learning Platform Overview</h2>
-      <p>
-        Welcome to the unified <strong>Agent-First AI Research Learning Platform</strong>. Every curriculum track,
-        lesson explanation, rubric evaluation, and platform diagnostic is grounded in verified primary research
-        and official engineering documentation with strict citation integrity.
-      </p>
-      <div id="home-kpi-grid" class="grid-4" style="margin-top: 0.9rem;">
-        <div class="stat-box">
-          <div class="stat-label">Governed Sources</div>
-          <div class="stat-value" id="home-stat-sources">6</div>
-          <div class="subtitle">5 Primary/Core + 1 Discovery Radar</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Syllabus Domains</div>
-          <div class="stat-value" id="home-stat-domains">9</div>
-          <div class="subtitle">Foundations to Research Frontiers</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Governed Agents</div>
-          <div class="stat-value" id="home-stat-agents">7</div>
-          <div class="subtitle">6 Learning + 1 Read-Only Intelligence</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Citation Integrity</div>
-          <div class="stat-value" id="home-stat-integrity">100%</div>
-          <div class="subtitle">Strict Abstention on Missing Evidence</div>
-        </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;">
+        <h2 style="margin:0;border:none;padding:0;">Learner Dashboard</h2>
+        <button class="secondary" onclick="loadHomeDashboard()">Refresh Dashboard</button>
+      </div>
+      <p class="subtitle">Live state loaded from backend <code>/api/v1/learners/{id}/dashboard</code> and <code>/api/v1/platform/context</code>.</p>
+      <div id="home-kpi-grid" class="grid-4" style="margin-top: 0.75rem;">
+        <div class="stat-box"><div class="stat-label">Active Goal</div><div class="stat-value" id="home-stat-goal" style="font-size:1rem;">Loading...</div><div class="subtitle" id="home-stat-goal-sub">—</div></div>
+        <div class="stat-box"><div class="stat-label">Curriculum Progress</div><div class="stat-value" id="home-stat-progress">—</div><div class="subtitle" id="home-stat-progress-sub">Objectives demonstrated</div></div>
+        <div class="stat-box"><div class="stat-label">Diagnostic Status</div><div class="stat-value" id="home-stat-diag">—</div><div class="subtitle" id="home-stat-diag-sub">7-domain prerequisite check</div></div>
+        <div class="stat-box"><div class="stat-label">Knowledge Corpus</div><div class="stat-value" id="home-stat-corpus">—</div><div class="subtitle" id="home-stat-corpus-sub">Indexed chunks &amp; sources</div></div>
       </div>
     </div>
 
-    <div class="grid-3">
+    <div class="grid-2">
       <div class="card">
-        <h3>Interactive Curriculum &amp; Teaching</h3>
-        <p class="subtitle">Plan prerequisite-ordered curricula, study with the Socratic Teaching Agent across 5 explanation depths, and complete rubric-graded exercises.</p>
-        <button onclick="switchView('LEARN')">Open LEARN Workspace</button>
+        <h3>Recommended Next Action &amp; Knowledge Gaps</h3>
+        <div id="home-next-action-box"><p class="subtitle">Loading learner telemetry...</p></div>
+        <div style="margin-top:0.85rem;display:flex;gap:0.55rem;flex-wrap:wrap;">
+          <button onclick="switchView('LEARN')">Go to Lesson Studio &amp; Diagnostic</button>
+          <button class="secondary" onclick="switchView('LAB')">Open Mathematical Lab</button>
+        </div>
       </div>
+
       <div class="card">
-        <h3>Governed Research Library &amp; Control Plane</h3>
-        <p class="subtitle">Inspect the 9-stage ingestion pipeline, explore arXiv/PyTorch/HuggingFace/Stanford/DeepLearning.AI sources, and audit syllabus coverage gaps.</p>
-        <button onclick="switchView('RESEARCH')">Explore RESEARCH Library</button>
-      </div>
-      <div class="card">
-        <h3>Read-Only Platform Intelligence</h3>
-        <p class="subtitle">Query real-time platform state, RAG chunk health, learner telemetry, and workflow traces with strict separation of facts vs. recommendations.</p>
-        <button onclick="switchView('PLATFORM INTELLIGENCE')">Launch PLATFORM INTELLIGENCE</button>
+        <h3>First-Principles Launchpad: Neural Networks Journey</h3>
+        <p class="subtitle">Start with prerequisite diagnosis (arithmetic through basic ML), build your personalized curriculum, explore multi-perspective math, and verify understanding in the Lab.</p>
+        <div class="grid-2" style="margin-top:0.5rem;">
+          <div class="stat-box">
+            <strong>1. Diagnose Foundations</strong>
+            <div class="subtitle">7 foundational math &amp; Python checks identify exact gaps before backprop.</div>
+          </div>
+          <div class="stat-box">
+            <strong>2. Learn + Experiment</strong>
+            <div class="subtitle">5 explanation depths, SVG computational graphs, and live numeric simulations.</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- ====================================================================
-       VIEW 2: LEARN (Interactive Curriculum, Lesson, Teaching & Assessment)
+       VIEW 2: LEARN (Goal -> Diagnostic -> Curriculum -> Lesson Studio -> Practice)
        ==================================================================== -->
-  <div id="view-LEARN" class="platform-view active-view">
+  <div id="view-LEARN" class="platform-view">
     <div class="layout">
-      <!-- Sidebar: Curriculum Overview & Prerequisite Graph -->
-      <aside id="curriculum-overview-panel">
+      <aside id="curriculum-overview-panel" aria-label="Learning Navigation and Goals">
         <h3>1. Learning Dashboard</h3>
-        <label for="learner-id-input">Learner ID</label>
+        <label for="learner-id-input">Learner ID (Personal / Public-Ready)</label>
         <input id="learner-id-input" type="text" value="default_learner" />
         <label for="goal-input">Learning Goal</label>
-        <textarea id="goal-input" rows="3">I want to become an AI engineer and eventually an AI researcher, starting from mathematical and programming foundations.</textarea>
-        <button id="generate-curriculum-btn" onclick="generateCurriculum()">Plan / Load Curriculum</button>
+        <textarea id="goal-input" rows="3">Teach me neural networks from first principles. I want to understand the mathematics and eventually implement and research neural networks.</textarea>
+        <label for="desired-depth-select">Target Depth</label>
+        <select id="desired-depth-select">
+          <option value="foundational_intuition">Foundational Intuition</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+          <option value="research_level" selected>Research Level</option>
+        </select>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <button id="generate-curriculum-btn" onclick="generateCurriculum()">Create Goal &amp; Curriculum</button>
+          <button class="secondary" onclick="startPrerequisiteDiagnostic()">Diagnose Foundations</button>
+        </div>
 
         <hr style="border-color: var(--border); margin: 1rem 0;" />
         <h3>2. Curriculum &amp; Prerequisites</h3>
-        <div id="curriculum-tracks-list">
-          <p class="subtitle">Click "Plan / Load Curriculum" to initialize your interactive learning path.</p>
-        </div>
+        <div id="curriculum-tracks-list"><p class="subtitle">Create or load a goal to view your personalized learning path.</p></div>
         <h4>Prerequisite Graph (DAG)</h4>
         <div id="prerequisite-graph-view"></div>
       </aside>
 
-      <!-- Main Interactive Workspace -->
-      <main>
-        <!-- Recommendation & Progress Overview Banner -->
+      <main class="learn-main">
+        <!-- Diagnostic Wizard Card -->
+        <section class="card" id="diagnostic-card" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 style="margin:0;border:none;padding:0;">Prerequisite Knowledge Diagnostic (7 Foundations)</h2>
+            <button class="secondary" onclick="document.getElementById('diagnostic-card').style.display='none'">Hide</button>
+          </div>
+          <p class="subtitle">Evaluates arithmetic, functions/graphs, linear algebra, calculus, probability, Python, and basic ML without assuming prior background.</p>
+          <div id="diagnostic-questions-container"></div>
+          <button id="submit-diagnostic-btn" onclick="submitPrerequisiteDiagnostic()">Evaluate Diagnostic</button>
+          <div id="diagnostic-result-container" style="margin-top:0.85rem;"></div>
+        </section>
+
+        <!-- Recommendation & Progress Overview -->
         <section class="card" id="learning-progress-view">
           <h2>6. Learning Progress &amp; Next Lesson Recommendation</h2>
-          <div id="recommendation-banner" class="disclaimer">
-            Generate or select a curriculum to compute your personalized next lesson recommendation.
-          </div>
+          <div id="recommendation-banner" class="disclaimer">Create or load a curriculum to compute your evidence-grounded next recommendation.</div>
           <div id="progress-metrics" class="grid-2"></div>
         </section>
 
-        <!-- Lesson Workspace -->
+        <!-- Lesson Studio + Mathematical Perspectives -->
         <section class="card" id="lesson-workspace">
-          <h2>3. Lesson Workspace</h2>
-          <div id="lesson-detail-container">
-            <p class="subtitle">Select a lesson from the curriculum sidebar or recommendation banner to open the Lesson Workspace.</p>
-          </div>
+          <h2>3. Lesson Workspace &amp; Studio</h2>
+          <div id="lesson-detail-container"><p class="subtitle">Select a lesson from the curriculum sidebar to open its objectives, verified citations, and mathematical representations.</p></div>
+          <div id="lesson-math-perspectives-container" style="margin-top: 1rem;"></div>
         </section>
 
         <div class="grid-2">
-          <!-- Teaching Agent Conversation -->
+          <!-- Teaching Agent -->
           <section class="card" id="teaching-agent-conversation">
             <h2>4. Teaching Agent Conversation</h2>
-            <div class="disclaimer">
-              Explanation depth controls pedagogical style only and does not imply learner competence or mastery.
-            </div>
-            <label for="explanation-depth-select">Explanation Depth Preference</label>
+            <div class="disclaimer">Explanation depth controls pedagogical style only; Primary Evidence (`[chk_...]`) is always separated from AI interpretation.</div>
+            <label for="explanation-depth-select">Explanation Depth</label>
             <select id="explanation-depth-select">
-              <option value="foundational_intuition">Foundational Intuition</option>
-              <option value="beginner">Beginner</option>
-              <option value="intermediate" selected>Intermediate</option>
-              <option value="advanced">Advanced</option>
-              <option value="research_level">Research Level</option>
+              <option value="foundational_intuition">1. Foundational Intuition</option>
+              <option value="beginner">2. Beginner</option>
+              <option value="intermediate" selected>3. Intermediate</option>
+              <option value="advanced">4. Advanced</option>
+              <option value="research_level">5. Research Level</option>
             </select>
             <label for="teach-question-input">Ask the Teaching Agent</label>
-            <textarea id="teach-question-input" rows="3" placeholder="Ask about core concepts, prerequisites, mathematical intuition, or implementation trade-offs..."></textarea>
+            <textarea id="teach-question-input" rows="3" placeholder="Ask about intuition, derivations, edge cases, or research papers..."></textarea>
             <button id="ask-teaching-agent-btn" onclick="askTeachingAgent()">Ask Teaching Agent</button>
             <div id="teaching-response-container" style="margin-top: 1rem;"></div>
           </section>
 
-          <!-- Exercise & Assessment Interface -->
+          <!-- Practice & Assessment -->
           <section class="card" id="exercise-assessment-interface">
             <h2>5. Exercise &amp; Rubric Assessment</h2>
-            <div class="disclaimer">
-              Passing a single exercise demonstrates objective practice only and does not equate to complete mastery.
-            </div>
+            <div class="disclaimer">Answer correctness, explanation quality, reasoning quality, and misconceptions are evaluated separately; one answer never claims full mastery.</div>
             <label for="exercise-select">Select Lesson Exercise</label>
             <select id="exercise-select" onchange="renderSelectedExercise()"></select>
             <div id="exercise-prompt-box" style="margin-bottom: 0.75rem;"></div>
-            <label for="assessment-answer-input">Your Solution / Answer</label>
-            <textarea id="assessment-answer-input" rows="4" placeholder="Write your conceptual, mathematical, or practical response addressing the rubric criteria..."></textarea>
-            <button id="submit-assessment-btn" onclick="submitAssessment()">Submit for Rubric Evaluation</button>
+            <label for="assessment-answer-input">Your Reasoning &amp; Solution</label>
+            <textarea id="assessment-answer-input" rows="4" placeholder="Write your conceptual, mathematical, or practical derivation..."></textarea>
+            <button id="submit-assessment-btn" onclick="submitAssessment()">Submit for Assessment</button>
             <div id="assessment-result-container" style="margin-top: 1rem;"></div>
           </section>
         </div>
@@ -681,111 +620,101 @@ def render_learning_web_app_html() -> str:
   </div>
 
   <!-- ====================================================================
-       VIEW 3: RESEARCH (Source Ingestion Control Plane & Syllabus Matrix)
+       VIEW 3: RESEARCH (Control Plane, Semantic & Metadata Search, Syllabus Matrix)
        ==================================================================== -->
   <div id="view-RESEARCH" class="platform-view container-wide">
     <div class="card" style="margin-bottom: 1.15rem;">
-      <h2>Source Ingestion Control Plane &amp; Governed Research Library</h2>
-      <p class="subtitle">
-        9-stage governed pipeline ensuring only quality-checked, approved, and indexed primary/authoritative sources
-        ground agent explanations. <strong>The Batch (DeepLearning.AI)</strong> is strictly governed as a
-        <em>Discovery &amp; Trend Radar Only</em> source and cannot serve as sole citation for technical or mathematical claims.
-      </p>
+      <h2>Governed Source Control Plane &amp; Ingestion Pipeline</h2>
+      <p class="subtitle">Uncollected seed metadata is strictly distinguished from primary extracted chunks; <strong>The Batch (SRC-THE-BATCH)</strong> remains discovery-only.</p>
       <div id="control-plane-stages-bar" class="pipeline-stage-row"></div>
       <div id="control-plane-sources-table"></div>
     </div>
 
     <div class="grid-2">
       <div class="card">
-        <h3>Search Indexed Research &amp; Engineering Library</h3>
-        <label for="research-search-input">Full-Text / Topic Query</label>
-        <input id="research-search-input" type="text" value="transformer attention" placeholder="Search indexed resources (e.g., attention, backpropagation, tokenization)..." />
-        <button onclick="searchResearchLibrary()">Search Library</button>
+        <h3>Research Evidence &amp; Semantic Chunk Search</h3>
+        <label for="research-search-input">Query Indexed Knowledge &amp; Resource Metadata</label>
+        <input id="research-search-input" type="text" value="backpropagation chain rule" placeholder="Search concepts, equations, or paper titles..." />
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button onclick="searchSemanticChunks()">Search Vector Evidence</button>
+          <button class="secondary" onclick="searchResearchLibrary()">Browse Metadata Catalog</button>
+        </div>
         <div id="research-search-results" style="margin-top: 0.85rem;"></div>
       </div>
 
       <div class="card">
-        <h3>Syllabus Intelligence &amp; Depth Coverage Matrix</h3>
-        <p class="subtitle">Coverage across the 9 canonical AI syllabus domains and 5 explanation depth tiers.</p>
+        <h3>9-Domain Syllabus Intelligence</h3>
         <div id="syllabus-coverage-container"></div>
       </div>
     </div>
   </div>
 
   <!-- ====================================================================
-       VIEW 4: AI AGENTS (Governed Agent Catalog & Workflow Run Traces)
+       VIEW 4: AI AGENTS (Provider Health + Governed Agents + Run Traces)
        ==================================================================== -->
   <div id="view-AI-AGENTS" class="platform-view container-wide">
     <div class="card" style="margin-bottom: 1.15rem;">
-      <h2>Coordinated Agent Runtime &amp; Explicit Contracts</h2>
-      <p class="subtitle">
-        All 7 platform agent capabilities execute under bounded step budgets, explicit tool-permission allowlists,
-        and deterministic validation guards.
-      </p>
+      <h2>5-Role Runtime AI Provider Readiness</h2>
+      <p class="subtitle">Independently configured for Embeddings, Text Generation, Structured Extraction, Advisory Assessment, and Reranking (credentials never exposed).</p>
+      <div id="provider-health-grid" class="grid-3"></div>
+    </div>
+    <div class="card" style="margin-bottom: 1.15rem;">
+      <h2>Governed Learning Agents</h2>
       <div id="agents-catalog-grid" class="grid-2"></div>
     </div>
-
     <div class="card">
-      <h3>Recent Workflow Execution Runs &amp; Step Traces</h3>
-      <button class="secondary" onclick="loadAgentsAndRuns()">Refresh Workflow Traces</button>
+      <h3>Recent Workflow Traces</h3>
+      <button class="secondary" onclick="loadAgentsAndRuns()">Refresh Agents &amp; Providers</button>
       <div id="workflow-runs-container" style="margin-top: 0.85rem;"></div>
     </div>
   </div>
 
   <!-- ====================================================================
-       VIEW 5: LAB (Interactive Depth & Concept Exploration Bench)
+       VIEW 5: LAB (Controlled Mathematical & Neural Network Learning Lab)
        ==================================================================== -->
   <div id="view-LAB" class="platform-view container-wide">
-    <div class="card" style="margin-bottom: 1.15rem;">
-      <h2>Interactive Concept &amp; Pedagogical Depth Lab</h2>
-      <p class="subtitle">
-        Compare how the platform structures AI domains across all 5 pedagogical explanation levels
-        (<code>foundational_intuition</code> &rarr; <code>beginner</code> &rarr; <code>intermediate</code> &rarr; <code>advanced</code> &rarr; <code>research_level</code>)
-        and jump directly into hands-on exercises.
-      </p>
+    <div class="grid-2">
+      <div class="card">
+        <h2>Interactive Neural &amp; Math Learning Lab</h2>
+        <p class="subtitle">Safe, bounded pure-Python execution backed by <code>/api/v1/lab/run</code>. Adjust parameters to inspect weights, activations, derivatives, and gradient descent behavior.</p>
+        <label for="lab-preset-select">Select Experiment Preset</label>
+        <select id="lab-preset-select" onchange="renderLabParameterForm()"></select>
+        <div id="lab-params-form"></div>
+        <button id="run-lab-btn" onclick="runLabExperiment()">Run Controlled Experiment</button>
+      </div>
+      <div class="card">
+        <h2>Experiment Output &amp; Visualization</h2>
+        <div id="lab-result-container"><p class="subtitle">Select a preset and click Run Controlled Experiment.</p></div>
+        <div id="lab-chart-container" style="margin-top:0.85rem;"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top: 1.15rem;">
+      <h3>Persisted Experiment History &amp; Syllabus Alignment</h3>
+      <div id="lab-history-list" style="margin-bottom:0.85rem;"></div>
       <div id="lab-domains-list"></div>
     </div>
   </div>
 
   <!-- ====================================================================
-       VIEW 6: PLATFORM INTELLIGENCE (Read-Only Observability & Q&A Agent)
+       VIEW 6: PLATFORM INTELLIGENCE (Strictly Read-Only Diagnostics)
        ==================================================================== -->
   <div id="view-PLATFORM-INTELLIGENCE" class="platform-view container-wide">
     <div class="card" style="margin-bottom: 1.15rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
-        <h2 style="border:none;margin:0;padding:0;">Platform Intelligence Agent (Strictly Read-Only)</h2>
-        <span class="badge ACTIVE">Guardrail: Read-Only • Mutation Forbidden</span>
+        <h2 style="border:none;margin:0;padding:0;">Platform Intelligence Agent (Read-Only)</h2>
+        <span class="badge ACTIVE">Guardrail: Mutation Forbidden</span>
       </div>
-      <p class="subtitle" style="margin-top:0.35rem;">
-        Ask diagnostic questions about source ecosystem health, syllabus coverage gaps, RAG index readiness,
-        curriculum prerequisite DAGs, agent workflow traces, and learner progress telemetry.
-        Every answer separates <strong>Measured Facts</strong>, <strong>Derived Statistics</strong>,
-        <strong>Recommendations</strong>, and <strong>Unknown / Unavailable Telemetry</strong>.
-      </p>
-
       <div style="margin: 0.75rem 0;">
-        <strong style="font-size:0.82rem;color:var(--text-secondary);">Canonical Diagnostic Questions (Click to Run):</strong>
-        <div style="margin-top:0.35rem;">
-          <button class="chip-btn" onclick="askPresetPlatformQuestion('What sources are currently approved and indexed?')">1. Approved &amp; Indexed Sources</button>
-          <button class="chip-btn" onclick="askPresetPlatformQuestion('Which AI topics have weak source coverage?')">2. Weak Topic Coverage</button>
-          <button class="chip-btn" onclick="askPresetPlatformQuestion('Why was this lesson recommended next?')">3. Next Lesson Recommendation Rationale</button>
-          <button class="chip-btn" onclick="askPresetPlatformQuestion('Which lessons depend on linear algebra?')">4. Linear Algebra Dependents</button>
-          <button class="chip-btn" onclick="askPresetPlatformQuestion('Which retrieval chunks supported the last Teaching Agent answer?')">5. Retrieval Chunk Provenance</button>
-          <button class="chip-btn" onclick="askPresetPlatformQuestion('Which exercises are failing most often?')">6. Exercise Bottlenecks</button>
-          <button class="chip-btn" onclick="askPresetPlatformQuestion('What is the status of the RAG index and knowledge store?')">7. RAG &amp; Knowledge Store Status</button>
-          <button class="chip-btn" onclick="askPresetPlatformQuestion('Which agent workflows ran recently and did any fail?')">8. Recent Workflow Runs</button>
-          <button class="chip-btn" onclick="askPresetPlatformQuestion('What gaps prevent a beginner from reaching LLM engineering?')">9. Beginner &rarr; LLM Engineering Gaps</button>
-          <button class="chip-btn" onclick="askPresetPlatformQuestion('What should be ingested next to improve the curriculum?')">10. Next Source Ingestion Priorities</button>
-        </div>
+        <button class="chip-btn" onclick="askPresetPlatformQuestion('What sources are currently approved and indexed?')">1. Approved &amp; Indexed Sources</button>
+        <button class="chip-btn" onclick="askPresetPlatformQuestion('Which AI topics have weak source coverage?')">2. Weak Coverage</button>
+        <button class="chip-btn" onclick="askPresetPlatformQuestion('What is the status of the RAG index and knowledge store?')">3. RAG Status</button>
+        <button class="chip-btn" onclick="askPresetPlatformQuestion('Which exercises are failing most often?')">4. Exercise Bottlenecks</button>
       </div>
-
-      <label for="platform-intel-question-input">Ask Platform Intelligence</label>
-      <textarea id="platform-intel-question-input" rows="2" placeholder="Ask about platform state, source coverage, RAG index, prerequisite chains, or workflow traces...">What is the status of the RAG index and knowledge store?</textarea>
-      <button id="ask-platform-intel-btn" onclick="askPlatformIntelligence()">Ask Platform Intelligence Agent</button>
-
-      <div id="platform-intel-response-box" style="margin-top: 1.1rem;"></div>
+      <label for="platform-intel-question-input">Diagnostic Question</label>
+      <textarea id="platform-intel-question-input" rows="2">What is the status of the RAG index and knowledge store?</textarea>
+      <button id="ask-platform-intel-btn" onclick="askPlatformIntelligence()">Ask Platform Intelligence</button>
+      <div id="platform-intel-response-box" style="margin-top: 1rem;"></div>
     </div>
-
     <div class="card">
       <h3>Live Platform Context Snapshot</h3>
       <button class="secondary" onclick="loadPlatformContextSnapshot()">Refresh Snapshot</button>
@@ -798,14 +727,15 @@ def render_learning_web_app_html() -> str:
     let currentLessonId = null;
     let currentExercises = [];
     let currentProgressMap = {};
-    let activeView = 'LEARN';
+    let currentDiagnostic = null;
+    let labPresets = [];
+    let activeView = 'HOME';
 
-    /* Theme Management */
     function updateThemeToggleLabel() {
       const current = document.documentElement.getAttribute('data-theme') || 'light';
       const label = document.getElementById('theme-toggle-label');
       if (label) {
-        label.textContent = current === 'dark' ? 'Theme: Carbon Dark (Switch to Light)' : 'Theme: Scholarly Light (Switch to Dark)';
+        label.textContent = current === 'dark' ? 'Theme: Carbon Dark' : 'Theme: Scholarly Light';
       }
     }
 
@@ -813,101 +743,183 @@ def render_learning_web_app_html() -> str:
       const current = document.documentElement.getAttribute('data-theme') || 'light';
       const next = current === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
-      try {
-        localStorage.setItem('ai_learning_theme', next);
-      } catch (e) {}
+      try { localStorage.setItem('ai_learning_theme', next); } catch (e) {}
       updateThemeToggleLabel();
     }
 
-    /* Navigation Management */
     function switchView(viewName) {
       activeView = viewName;
       const views = ['HOME', 'LEARN', 'RESEARCH', 'AI AGENTS', 'LAB', 'PLATFORM INTELLIGENCE'];
       for (const v of views) {
-        const domId = 'view-' + v.replace(/\\s+/g, '-');
-        const btnId = 'nav-btn-' + v.replace(/\\s+/g, '-');
-        const el = document.getElementById(domId);
-        const btn = document.getElementById(btnId);
-        if (el) {
-          if (v === viewName) el.classList.add('active-view');
-          else el.classList.remove('active-view');
-        }
-        if (btn) {
-          if (v === viewName) btn.classList.add('active');
-          else btn.classList.remove('active');
-        }
+        const el = document.getElementById('view-' + v.replace(/\\s+/g, '-'));
+        const btn = document.getElementById('nav-btn-' + v.replace(/\\s+/g, '-'));
+        if (el) el.classList.toggle('active-view', v === viewName);
+        if (btn) btn.classList.toggle('active', v === viewName);
       }
-      if (viewName === 'RESEARCH') {
-        loadResearchControlPlaneAndSyllabus();
-      } else if (viewName === 'AI AGENTS') {
-        loadAgentsAndRuns();
-      } else if (viewName === 'LAB') {
-        loadLabView();
-      } else if (viewName === 'PLATFORM INTELLIGENCE') {
-        loadPlatformContextSnapshot();
-      }
+      if (viewName === 'HOME') loadHomeDashboard();
+      else if (viewName === 'RESEARCH') loadResearchControlPlaneAndSyllabus();
+      else if (viewName === 'AI AGENTS') loadAgentsAndRuns();
+      else if (viewName === 'LAB') loadLabView();
+      else if (viewName === 'PLATFORM INTELLIGENCE') loadPlatformContextSnapshot();
     }
 
     function getLearnerId() {
-      const val = document.getElementById('learner-id-input').value.trim();
-      return val || 'default_learner';
+      const input = document.getElementById('learner-id-input');
+      const val = (input && input.value.trim()) || 'default_learner';
+      try { localStorage.setItem('ai_learning_learner_id', val); } catch (e) {}
+      return val;
+    }
+
+    function authHeaders(extra = {}) {
+      return { 'X-Learner-Id': getLearnerId(), ...extra };
+    }
+
+    async function loadHomeDashboard() {
+      const lid = getLearnerId();
+      document.getElementById('active-learner-badge').textContent = 'Learner: ' + lid;
+      try {
+        const [dashResp, ctxResp] = await Promise.all([
+          fetch(`/api/v1/learners/${encodeURIComponent(lid)}/dashboard`, { headers: authHeaders() }),
+          fetch('/api/v1/platform/context')
+        ]);
+        const dash = await dashResp.json();
+        const ctx = await ctxResp.json();
+        const goals = dash.goals || [];
+        const activeGoal = goals[0];
+        document.getElementById('home-stat-goal').textContent = activeGoal ? activeGoal.desired_depth.replace('_', ' ') : 'Not Set';
+        document.getElementById('home-stat-goal-sub').textContent = activeGoal ? activeGoal.goal_text.slice(0, 72) + (activeGoal.goal_text.length > 72 ? '...' : '') : 'Create a Neural Networks goal in LEARN';
+
+        const prog = dash.active_progress;
+        if (prog) {
+          document.getElementById('home-stat-progress').textContent = `${prog.completed_count}/${prog.total_lessons} Lessons`;
+          document.getElementById('home-stat-progress-sub').textContent = `${prog.total_demonstrated_objectives}/${prog.total_curriculum_objectives} objectives demonstrated`;
+          document.getElementById('active-curriculum-badge').textContent = 'Curriculum: ' + prog.curriculum_id;
+        } else {
+          document.getElementById('home-stat-progress').textContent = '0/0';
+          document.getElementById('home-stat-progress-sub').textContent = 'No active curriculum yet';
+        }
+
+        const diag = dash.latest_diagnostic;
+        if (diag && diag.status === 'COMPLETED') {
+          document.getElementById('home-stat-diag').textContent = `${Math.round((diag.overall_score || 0) * 100)}%`;
+          document.getElementById('home-stat-diag-sub').textContent = `${(diag.identified_gaps || []).length} gap(s) • Rec: ${diag.recommended_depth}`;
+        } else {
+          document.getElementById('home-stat-diag').textContent = 'Pending';
+          document.getElementById('home-stat-diag-sub').textContent = 'Run 7-domain diagnostic in LEARN';
+        }
+
+        const ks = ctx.knowledge_store || {};
+        document.getElementById('home-stat-corpus').textContent = `${ks.curriculum_ready_chunks || 0} Chunks`;
+        document.getElementById('home-stat-corpus-sub').textContent = `${ks.total_sources || 0} sources • ${ks.extracted_primary_documents || 0} extracted docs`;
+
+        const box = document.getElementById('home-next-action-box');
+        if (prog && prog.next_recommendation) {
+          const rec = prog.next_recommendation;
+          box.innerHTML = `
+            <div class="disclaimer"><strong>Next Recommendation (${rec.recommendation_type}):</strong> ${rec.rationale}</div>
+            <p class="subtitle"><strong>Focus Gaps:</strong> ${(prog.active_knowledge_gaps || []).slice(0, 4).join(' • ') || 'None flagged'}</p>
+            ${rec.recommended_lesson_id ? `<button onclick="switchView('LEARN'); if(currentCurriculum) openLesson('${rec.recommended_lesson_id}')">Continue: ${rec.recommended_lesson_title}</button>` : ''}
+          `;
+        } else {
+          box.innerHTML = `<div class="disclaimer">Start your personalized Neural Networks learning journey by diagnosing foundations or generating a curriculum in LEARN.</div>`;
+        }
+      } catch (err) {
+        document.getElementById('home-next-action-box').innerHTML = `<div class="error-banner">Failed to load dashboard: ${err}</div>`;
+      }
     }
 
     async function generateCurriculum() {
       const goal = document.getElementById('goal-input').value.trim();
-      const learnerId = getLearnerId();
-      document.getElementById('active-learner-badge').textContent = 'Learner: ' + learnerId;
-      const resp = await fetch('/api/v1/curricula/generate', {
+      const depth = document.getElementById('desired-depth-select').value;
+      const lid = getLearnerId();
+      document.getElementById('active-learner-badge').textContent = 'Learner: ' + lid;
+      const resp = await fetch(`/api/v1/learners/${encodeURIComponent(lid)}/goals`, {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({learner_goal: goal})
+        headers: authHeaders({'Content-Type': 'application/json'}),
+        body: JSON.stringify({ goal_text: goal, desired_depth: depth, diagnostic_id: currentDiagnostic ? currentDiagnostic.diagnostic_id : null })
       });
       const data = await resp.json();
-      const curriculum = data.curriculum || (data.data && data.data.curriculum);
-      if (curriculum) {
-        currentCurriculum = curriculum;
+      if (!resp.ok) {
+        document.getElementById('recommendation-banner').innerHTML = `<div class="error-banner">${data.detail || 'Error creating goal'}</div>`;
+        return;
+      }
+      if (data.curriculum) {
+        currentCurriculum = data.curriculum;
         document.getElementById('active-curriculum-badge').textContent = 'Curriculum: ' + currentCurriculum.curriculum_id;
         await refreshProgress();
         renderCurriculumSidebar();
       }
     }
 
+    async function startPrerequisiteDiagnostic() {
+      const lid = getLearnerId();
+      const resp = await fetch('/api/v1/diagnostics/start', {
+        method: 'POST',
+        headers: authHeaders({'Content-Type': 'application/json'}),
+        body: JSON.stringify({ learner_id: lid, curriculum_id: currentCurriculum ? currentCurriculum.curriculum_id : null })
+      });
+      const data = await resp.json();
+      currentDiagnostic = data.diagnostic;
+      if (!currentDiagnostic) return;
+      document.getElementById('diagnostic-card').style.display = 'block';
+      document.getElementById('diagnostic-questions-container').innerHTML = currentDiagnostic.questions.map(q => `
+        <div style="margin-bottom:0.8rem;">
+          <label for="diag-${q.question_id}"><strong>${q.domain_label}:</strong> ${q.prompt}</label>
+          <textarea id="diag-${q.question_id}" rows="2" placeholder="Explain your answer and reasoning..."></textarea>
+        </div>
+      `).join('');
+      document.getElementById('diagnostic-result-container').innerHTML = '';
+    }
+
+    async function submitPrerequisiteDiagnostic() {
+      if (!currentDiagnostic) return;
+      const responses = {};
+      for (const q of currentDiagnostic.questions) {
+        const el = document.getElementById('diag-' + q.question_id);
+        responses[q.question_id] = el ? el.value : '';
+      }
+      const resp = await fetch(`/api/v1/diagnostics/${encodeURIComponent(currentDiagnostic.diagnostic_id)}/submit`, {
+        method: 'POST',
+        headers: authHeaders({'Content-Type': 'application/json'}),
+        body: JSON.stringify({ responses })
+      });
+      const data = await resp.json();
+      const d = data.diagnostic;
+      if (!d) return;
+      currentDiagnostic = d;
+      const domainBadges = Object.entries(d.domain_scores || {}).map(([k, v]) =>
+        `<span class="badge ${v.status}" style="margin:0.15rem;">${v.domain_label}: ${v.status} (${Math.round(v.score*100)}%)</span>`
+      ).join('');
+      document.getElementById('diagnostic-result-container').innerHTML = `
+        <div class="disclaimer"><strong>Diagnostic Summary:</strong> ${d.summary_text}</div>
+        <div style="margin:0.5rem 0;">${domainBadges}</div>
+        <div class="subtitle"><strong>Recommended Entry Depth:</strong> <code>${d.recommended_depth}</code> • <strong>Start Lesson:</strong> <code>${d.recommended_start_lesson_id}</code></div>
+      `;
+      const depthSel = document.getElementById('explanation-depth-select');
+      if (depthSel && d.recommended_depth) depthSel.value = d.recommended_depth;
+    }
+
     async function refreshProgress() {
       if (!currentCurriculum) return;
-      const learnerId = encodeURIComponent(getLearnerId());
+      const lid = encodeURIComponent(getLearnerId());
       const cid = encodeURIComponent(currentCurriculum.curriculum_id);
-      const resp = await fetch(`/api/v1/curricula/${cid}/progress?learner_id=${learnerId}`);
+      const resp = await fetch(`/api/v1/curricula/${cid}/progress?learner_id=${lid}`, { headers: authHeaders() });
       const data = await resp.json();
       const progress = data.progress || (data.data && data.data.progress);
       if (!progress) return;
       currentProgressMap = {};
-      for (const lp of progress.lesson_progress) {
-        currentProgressMap[lp.lesson_id] = lp;
-      }
+      for (const lp of progress.lesson_progress) currentProgressMap[lp.lesson_id] = lp;
       const rec = progress.next_recommendation;
       const banner = document.getElementById('recommendation-banner');
       if (rec && rec.recommended_lesson_id) {
-        banner.innerHTML = `<strong>Recommended Next Lesson (${rec.recommendation_type}):</strong> <code>${rec.recommended_lesson_title}</code> (${rec.recommended_lesson_id}) — ${rec.rationale} <button class="secondary" style="margin-left:0.5rem;" onclick="openLesson('${rec.recommended_lesson_id}')">Open Recommended Lesson</button>`;
+        banner.innerHTML = `<strong>Next Recommendation (${rec.recommendation_type}):</strong> <code>${rec.recommended_lesson_title}</code> — ${rec.rationale} <button class="secondary" style="margin-left:0.5rem;" onclick="openLesson('${rec.recommended_lesson_id}')">Open Recommended Lesson</button>`;
       } else if (rec) {
         banner.innerHTML = `<strong>Curriculum Complete:</strong> ${rec.rationale}`;
       }
       const gaps = progress.active_knowledge_gaps || [];
       document.getElementById('progress-metrics').innerHTML = `
-        <div>
-          <strong>Status Breakdown:</strong>
-          <ul>
-            <li>Completed: <strong>${progress.completed_count}</strong> / ${progress.total_lessons}</li>
-            <li>Practicing: <strong>${progress.practicing_count}</strong></li>
-            <li>In Progress: <strong>${progress.in_progress_count}</strong></li>
-            <li>Not Started: <strong>${progress.not_started_count}</strong></li>
-          </ul>
-        </div>
-        <div>
-          <strong>Demonstrated Objectives:</strong>
-          <div class="subtitle">${progress.total_demonstrated_objectives} / ${progress.total_curriculum_objectives} curriculum objectives demonstrated</div>
-          <strong style="display:block;margin-top:0.4rem;">Active Knowledge Gaps (${gaps.length}):</strong>
-          <div class="subtitle">${gaps.slice(0, 4).join(' • ') || 'No active gaps flagged'}</div>
-        </div>
+        <div><strong>Breakdown:</strong> Completed <strong>${progress.completed_count}</strong>/${progress.total_lessons} • Practicing <strong>${progress.practicing_count}</strong> • In Progress <strong>${progress.in_progress_count}</strong></div>
+        <div><strong>Objectives Demonstrated:</strong> ${progress.total_demonstrated_objectives}/${progress.total_curriculum_objectives} • <strong>Gaps:</strong> ${gaps.slice(0, 3).join(' • ') || 'None'}</div>
       `;
       renderCurriculumSidebar();
     }
@@ -920,32 +932,24 @@ def render_learning_web_app_html() -> str:
       const prereqEdges = [];
       for (const stage of stages) {
         html += `<div style="margin-bottom:0.75rem;"><strong>${stage.title}</strong>`;
-        const lessons = stage.lessons || [];
-        for (const lesson of lessons) {
+        for (const lesson of (stage.lessons || [])) {
           const prog = currentProgressMap[lesson.lesson_id];
           const status = prog ? prog.status : 'NOT_STARTED';
           const activeCls = lesson.lesson_id === currentLessonId ? 'active' : '';
           html += `
             <div class="lesson-item ${activeCls}" onclick="openLesson('${lesson.lesson_id}')">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
-                <span>${lesson.title}</span>
-                <span class="badge ${status}">${status}</span>
+                <span>${lesson.title}</span><span class="badge ${status}">${status}</span>
               </div>
               <div class="subtitle">${lesson.lesson_id}</div>
             </div>
           `;
-          for (const prereq of (lesson.prerequisites || [])) {
-            prereqEdges.push({from: prereq, to: lesson.concept_id});
-          }
+          for (const prereq of (lesson.prerequisites || [])) prereqEdges.push({from: prereq, to: lesson.concept_id});
         }
         html += `</div>`;
       }
       container.innerHTML = html;
-
-      const graphDiv = document.getElementById('prerequisite-graph-view');
-      graphDiv.innerHTML = prereqEdges.map(e =>
-        `<div class="prereq-edge">${e.from} &rarr; ${e.to}</div>`
-      ).join('');
+      document.getElementById('prerequisite-graph-view').innerHTML = prereqEdges.map(e => `<div class="prereq-edge">${e.from} &rarr; ${e.to}</div>`).join('');
     }
 
     async function openLesson(lessonId) {
@@ -954,106 +958,95 @@ def render_learning_web_app_html() -> str:
       const cid = encodeURIComponent(currentCurriculum.curriculum_id);
       const lid = encodeURIComponent(lessonId);
       const learnerId = getLearnerId();
-
       await fetch(`/api/v1/curricula/${cid}/lessons/${lid}/open`, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({learner_id: learnerId})
+        method: 'POST', headers: authHeaders({'Content-Type': 'application/json'}), body: JSON.stringify({ learner_id: learnerId })
       });
-
-      const resp = await fetch(`/api/v1/curricula/${cid}/lessons/${lid}?learner_id=${encodeURIComponent(learnerId)}`);
-      const payload = await resp.json();
-      const detail = payload.lesson ? payload : payload.data;
+      const resp = await fetch(`/api/v1/curricula/${cid}/lessons/${lid}?learner_id=${encodeURIComponent(learnerId)}`, { headers: authHeaders() });
+      const detail = await resp.json();
       if (!detail || !detail.lesson) return;
-
       const lesson = detail.lesson;
       const progress = detail.progress;
       currentExercises = detail.exercises || [];
-
-      const citations = lesson.source_citations || lesson.citations || [];
-      const citationsHtml = citations.map(c =>
+      const citationsHtml = (lesson.source_citations || []).map(c =>
         `<div class="citation-chip"><code>${c.citation_id}</code> [${c.evidence_tier}] <strong>${c.title}</strong> (${c.source_id} / ${c.resource_id}${c.chunk_id ? ' / ' + c.chunk_id : ''})</div>`
       ).join('');
-
       document.getElementById('lesson-detail-container').innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h3>${lesson.title}</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+          <h3 style="margin:0;border:none;">${lesson.title}</h3>
           <span class="badge ${progress.status}">${progress.status}</span>
         </div>
         <p>${lesson.explanation}</p>
-        <p class="subtitle"><strong>Ordering Rationale:</strong> ${lesson.rationale_for_ordering}</p>
         <div class="grid-2">
-          <div>
-            <strong>Learning Objectives:</strong>
-            <ul>${(lesson.learning_objectives || []).map(o => `<li>${o}</li>`).join('')}</ul>
-          </div>
-          <div>
-            <strong>Prerequisites:</strong>
-            <ul>${(lesson.prerequisite_lesson_ids || []).map(p => `<li><code>${p}</code></li>`).join('') || '<li>Foundational entry point (no prerequisites)</li>'}</ul>
-          </div>
+          <div><strong>Learning Objectives:</strong><ul>${(lesson.learning_objectives || []).map(o => `<li>${o}</li>`).join('')}</ul></div>
+          <div><strong>Prerequisites:</strong><ul>${(lesson.prerequisite_lesson_ids || []).map(p => `<li><code>${p}</code></li>`).join('') || '<li>Foundational entry point</li>'}</ul></div>
         </div>
-        <div style="margin-top:0.6rem;">
-          <strong>Verified Evidence Citations:</strong>
-          ${citationsHtml}
-        </div>
+        <div style="margin-top:0.5rem;"><strong>Source Evidence Citations:</strong>${citationsHtml}</div>
       `;
 
-      const exSelect = document.getElementById('exercise-select');
-      exSelect.innerHTML = currentExercises.map((ex) =>
-        `<option value="${ex.exercise_id}">[${ex.category.toUpperCase()}] ${ex.title}</option>`
-      ).join('');
+      const mp = detail.mathematical_perspectives;
+      if (mp) {
+        const worked = mp.worked_numerical_example || {};
+        document.getElementById('lesson-math-perspectives-container').innerHTML = `
+          <div class="card" style="background:var(--bg-surface-alt);">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+              <h3 style="margin:0;border:none;">Mathematical Perspectives &amp; Visual Structure</h3>
+              <button class="secondary" onclick="launchLabPreset('${mp.recommended_lab_preset}')">Open in Learning Lab (${mp.recommended_lab_preset})</button>
+            </div>
+            <div style="margin:0.7rem 0;">${mp.svg_diagram || ''}</div>
+            <div class="stat-box" style="margin-bottom:0.7rem;">
+              <strong>Worked Example: ${worked.title || ''}</strong>
+              <div class="subtitle">Inputs: <code>${worked.inputs || ''}</code></div>
+              <div class="subtitle">Forward: <code>${worked.forward || ''}</code></div>
+              <div class="subtitle">Backward: <code>${worked.backward || ''}</code></div>
+            </div>
+            <div class="grid-3">${(mp.perspectives || []).map(p => `
+              <div class="stat-box"><strong>${p.perspective}</strong><div class="subtitle"><code>${p.formulation}</code></div><div class="subtitle">${p.insight}</div></div>
+            `).join('')}</div>
+          </div>
+        `;
+      }
+
+      document.getElementById('exercise-select').innerHTML = currentExercises.map(ex => `<option value="${ex.exercise_id}">[${ex.category.toUpperCase()}] ${ex.title}</option>`).join('');
       renderSelectedExercise();
       await refreshProgress();
+    }
+
+    function launchLabPreset(presetId) {
+      switchView('LAB').then(() => {
+        const sel = document.getElementById('lab-preset-select');
+        if (sel && presetId) { sel.value = presetId; renderLabParameterForm(); }
+      });
     }
 
     function renderSelectedExercise() {
       const exId = document.getElementById('exercise-select').value;
       const ex = currentExercises.find(e => e.exercise_id === exId) || currentExercises[0];
       const box = document.getElementById('exercise-prompt-box');
-      if (!ex) {
-        box.innerHTML = '<p class="subtitle">Open a lesson to view exercises.</p>';
-        return;
-      }
-      const rubricList = ex.rubric || ex.rubric_criteria || [];
-      const rubricHtml = rubricList.map(r =>
-        `<li><strong>${r.description}</strong> (weight ${r.weight}) — key concepts: <code>${(r.required_concepts || []).join(', ')}</code></li>`
-      ).join('');
-      const targetObjs = (ex.targeted_objectives || []).join('; ');
-      box.innerHTML = `
-        <div><strong>Category:</strong> <span class="badge">${ex.category}</span></div>
-        <p style="margin:0.4rem 0;"><strong>Prompt:</strong> ${ex.prompt}</p>
-        <div class="subtitle"><strong>Target Objective:</strong> ${targetObjs}</div>
-        <div style="margin-top:0.4rem;"><strong>Explicit Rubric Criteria:</strong><ul>${rubricHtml}</ul></div>
-      `;
+      if (!ex) { box.innerHTML = '<p class="subtitle">Open a lesson to view exercises.</p>'; return; }
+      const rubricHtml = (ex.rubric || []).map(r => `<li><strong>${r.description}</strong> — concepts: <code>${(r.required_concepts || []).join(', ')}</code></li>`).join('');
+      box.innerHTML = `<div><span class="badge">${ex.category}</span> <strong>${ex.prompt}</strong></div><ul>${rubricHtml}</ul>`;
     }
 
     async function askTeachingAgent() {
       if (!currentCurriculum || !currentLessonId) return;
-      const question = document.getElementById('teach-question-input').value.trim() || 'Please explain the core concepts of this lesson.';
+      const question = document.getElementById('teach-question-input').value.trim() || 'Explain this lesson clearly.';
       const depth = document.getElementById('explanation-depth-select').value;
-      const cid = encodeURIComponent(currentCurriculum.curriculum_id);
-      const lid = encodeURIComponent(currentLessonId);
-      const resp = await fetch(`/api/v1/curricula/${cid}/lessons/${lid}/teach`, {
+      const resp = await fetch(`/api/v1/curricula/${encodeURIComponent(currentCurriculum.curriculum_id)}/lessons/${encodeURIComponent(currentLessonId)}/teach`, {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          learner_id: getLearnerId(),
-          learner_question: question,
-          explanation_depth: depth
-        })
+        headers: authHeaders({'Content-Type': 'application/json'}),
+        body: JSON.stringify({ learner_id: getLearnerId(), learner_question: question, explanation_depth: depth })
       });
       const payload = await resp.json();
-      const t = payload.teaching_response || (payload.data && payload.data.teaching_response);
+      const t = payload.teaching_response;
       if (!t) return;
+      const aiMeta = t.ai_provider_metadata || {};
       document.getElementById('teaching-response-container').innerHTML = `
-        <div><strong>Evidence Status:</strong> <span class="badge">${t.status}</span></div>
+        <div><span class="badge COMPLETED">${t.status}</span> <span class="badge">Provider: ${aiMeta.provider_name || 'retrieval_only'}</span></div>
         <pre>${t.core_explanation}</pre>
-        <strong>Examples &amp; Analogies:</strong>
-        <ul>${(t.examples_and_analogies || []).map(x => `<li>${x}</li>`).join('')}</ul>
-        <strong>Socratic Questions for Deeper Reasoning:</strong>
-        <ul>${(t.socratic_questions || []).map(q => `<li>${q}</li>`).join('')}</ul>
-        <strong>Uncertainty &amp; Scope Notes:</strong>
-        <p class="subtitle">${t.uncertainty_and_limits || ''}</p>
+        ${t.ai_reasoning_notes ? `<div class="citation-chip"><strong>AI Reasoning Notes (GENERATED_INTERPRETATION):</strong> ${t.ai_reasoning_notes}</div>` : ''}
+        <strong>Examples &amp; Analogies:</strong><ul>${(t.examples_and_analogies || []).map(x => `<li>${x}</li>`).join('')}</ul>
+        <strong>Socratic Questions:</strong><ul>${(t.socratic_questions || []).map(q => `<li>${q}</li>`).join('')}</ul>
+        <p class="subtitle"><strong>Limits:</strong> ${t.uncertainty_and_limits || ''}</p>
       `;
       await refreshProgress();
     }
@@ -1062,309 +1055,229 @@ def render_learning_web_app_html() -> str:
       if (!currentCurriculum || !currentLessonId) return;
       const exId = document.getElementById('exercise-select').value;
       const answer = document.getElementById('assessment-answer-input').value;
-      const cid = encodeURIComponent(currentCurriculum.curriculum_id);
-      const lid = encodeURIComponent(currentLessonId);
-      const resp = await fetch(`/api/v1/curricula/${cid}/lessons/${lid}/assess`, {
+      const resp = await fetch(`/api/v1/curricula/${encodeURIComponent(currentCurriculum.curriculum_id)}/lessons/${encodeURIComponent(currentLessonId)}/assess`, {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          learner_id: getLearnerId(),
-          exercise_id: exId,
-          submitted_answer: answer
-        })
+        headers: authHeaders({'Content-Type': 'application/json'}),
+        body: JSON.stringify({ learner_id: getLearnerId(), exercise_id: exId, submitted_answer: answer })
       });
       const payload = await resp.json();
       const box = document.getElementById('assessment-result-container');
-      const ev = payload.evaluation || (payload.data && payload.data.evaluation);
+      const ev = payload.evaluation;
       if (!ev) {
-        box.innerHTML = `<div class="disclaimer" style="border-color:var(--danger-border);color:var(--danger-text);">${payload.detail || (payload.error && payload.error.message) || 'Submission error'}</div>`;
+        box.innerHTML = `<div class="error-banner">${payload.detail || 'Submission error'}</div>`;
         return;
       }
-      const misconceptions = ev.detected_misconceptions || [];
       box.innerHTML = `
-        <div>
-          <strong>Score:</strong> ${(ev.score * 100).toFixed(0)}% (${ev.score_band})
-          <span class="badge ${ev.passed ? 'COMPLETED' : 'PRACTICING'}">${ev.passed ? 'Objective Demonstrated' : 'Needs Practice'}</span>
-        </div>
+        <div><strong>Score:</strong> ${(ev.score * 100).toFixed(0)}% (${ev.score_band}) <span class="badge ${ev.passed ? 'COMPLETED' : 'PRACTICING'}">${ev.passed ? 'Objective Demonstrated' : 'Needs Practice'}</span></div>
+        <div class="subtitle">Correctness: <code>${ev.answer_correctness}</code> • Explanation: <code>${ev.explanation_quality}</code> • Reasoning: <code>${ev.reasoning_quality}</code> • Full Mastery: <code>${ev.demonstrated_mastery}</code></div>
         <p>${ev.deterministic_feedback}</p>
-        ${misconceptions.length ? `<strong>Errors &amp; Misconceptions:</strong><ul>${misconceptions.map(m => `<li>${m.explanation}</li>`).join('')}</ul>` : ''}
-        ${(ev.objectives_needing_practice || []).length ? `<strong>Objectives Needing Further Practice:</strong><ul>${ev.objectives_needing_practice.map(o => `<li>${o}</li>`).join('')}</ul>` : ''}
+        ${ev.optional_llm_feedback ? `<div class="citation-chip"><strong>Advisory Reasoning Critique:</strong> ${ev.optional_llm_feedback}</div>` : ''}
+        ${(ev.detected_misconceptions || []).length ? `<div class="error-banner"><strong>Misconceptions:</strong> ${ev.detected_misconceptions.map(m => m.explanation).join(' | ')}</div>` : ''}
         <div class="disclaimer">${ev.mastery_disclaimer}</div>
       `;
       await refreshProgress();
     }
 
-    /* ====================================================================
-       RESEARCH View Functions
-       ==================================================================== */
     async function loadResearchControlPlaneAndSyllabus() {
-      const cpResp = await fetch('/api/v1/platform/sources-control-plane');
+      const [cpResp, sylResp] = await Promise.all([
+        fetch('/api/v1/platform/sources-control-plane'),
+        fetch('/api/v1/platform/syllabus-coverage')
+      ]);
       const cpData = await cpResp.json();
-      const stagesBar = document.getElementById('control-plane-stages-bar');
-      const stages = cpData.ingestion_pipeline_stages || cpData.pipeline_stages || [];
-      if (stages.length && stagesBar) {
-        stagesBar.innerHTML = stages.map((s) =>
-          `<div class="pipeline-stage-pill"><strong>${s.title || s.stage_id}</strong> (${s.live_metric_value || 0})</div>`
-        ).join('');
-      }
-      const tableBox = document.getElementById('control-plane-sources-table');
-      const sources = cpData.canonical_sources || cpData.sources || [];
-      if (sources.length && tableBox) {
-        tableBox.innerHTML = `
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Source ID</th>
-                <th>Name</th>
-                <th>Pedagogical Role</th>
-                <th>Governance Status</th>
-                <th>Indexed / Chunks</th>
-                <th>Foundational Citation Policy</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${sources.map(s => `
-                <tr>
-                  <td><code>${s.source_id}</code></td>
-                  <td><strong>${s.name}</strong><div class="subtitle">${s.canonical_url || ''}</div></td>
-                  <td>${s.pedagogical_role || s.platform_role || ''}</td>
-                  <td><span class="badge ${s.allowed_for_foundational_teaching === false ? 'DISCOVERY_ONLY' : 'ACTIVE'}">${s.governance_status}</span></td>
-                  <td>${s.extracted_resource_count || 0} extracted / ${s.active_chunk_count || 0} chunks (${s.approved_uncollected_count || 0} seed backlog)</td>
-                  <td>${s.allowed_for_foundational_teaching ? '<span class="badge COMPLETED">Primary Citation Permitted</span>' : '<span class="badge DISCOVERY_ONLY">Discovery Radar Only (Corroboration Required)</span>'}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        `;
-      }
-
-      const sylResp = await fetch('/api/v1/platform/syllabus-coverage');
       const sylData = await sylResp.json();
-      const sylBox = document.getElementById('syllabus-coverage-container');
-      if (sylData.domains && sylBox) {
-        sylBox.innerHTML = `
-          <div class="subtitle" style="margin-bottom:0.5rem;">
-            Total Domains: <strong>${sylData.total_domains}</strong> •
-            Chunk-Backed Concepts: <strong>${sylData.chunk_backed_concept_count}</strong> / ${sylData.total_concepts_in_graph}
-          </div>
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Domain</th>
-                <th>Concepts</th>
-                <th>Evidence &amp; Chunks</th>
-                <th>Readiness Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${sylData.domains.map(d => `
-                <tr>
-                  <td><strong>${d.title}</strong><div class="subtitle">${d.domain_id}</div></td>
-                  <td>${(d.concepts || []).map(c => `<code>${c.concept_id}</code>`).join(', ')}</td>
-                  <td>${d.extracted_document_count} docs / ${d.active_chunk_count} chunks</td>
-                  <td><span class="badge ${d.readiness_status === 'PRIMARY_CHUNK_BACKED' ? 'COMPLETED' : 'PRACTICING'}">${d.readiness_status}</span></td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        `;
-      }
-      await searchResearchLibrary();
+      document.getElementById('control-plane-stages-bar').innerHTML = (cpData.ingestion_pipeline_stages || []).map(s =>
+        `<div class="pipeline-stage-pill"><strong>${s.title || s.stage_id}</strong> (${s.live_metric_value || 0})</div>`
+      ).join('');
+      document.getElementById('control-plane-sources-table').innerHTML = `
+        <table class="data-table"><thead><tr><th>Source</th><th>Role</th><th>Status</th><th>Indexed</th><th>Policy</th></tr></thead><tbody>
+        ${(cpData.canonical_sources || []).map(s => `
+          <tr><td><code>${s.source_id}</code><br/><strong>${s.name}</strong></td><td>${s.pedagogical_role || ''}</td>
+          <td><span class="badge ${s.allowed_for_foundational_teaching === false ? 'DISCOVERY_ONLY' : 'ACTIVE'}">${s.governance_status}</span></td>
+          <td>${s.extracted_resource_count || 0} docs / ${s.active_chunk_count || 0} chunks</td>
+          <td>${s.allowed_for_foundational_teaching ? 'Primary Permitted' : 'Discovery Radar Only'}</td></tr>
+        `).join('')}</tbody></table>
+      `;
+      document.getElementById('syllabus-coverage-container').innerHTML = `
+        <table class="data-table"><thead><tr><th>Domain</th><th>Chunks</th><th>Readiness</th></tr></thead><tbody>
+        ${(sylData.domains || []).map(d => `
+          <tr><td><strong>${d.title}</strong></td><td>${d.extracted_document_count} docs / ${d.active_chunk_count} chunks</td>
+          <td><span class="badge ${d.readiness_status === 'PRIMARY_CHUNK_BACKED' ? 'COMPLETED' : 'PRACTICING'}">${d.readiness_status}</span></td></tr>
+        `).join('')}</tbody></table>
+      `;
+      await searchSemanticChunks();
+    }
+
+    async function searchSemanticChunks() {
+      const q = document.getElementById('research-search-input').value.trim() || 'backpropagation';
+      const resp = await fetch('/api/v1/search/semantic', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ query: q, top_k: 4 })
+      });
+      const data = await resp.json();
+      const box = document.getElementById('research-search-results');
+      const items = data.results || [];
+      if (!items.length) { box.innerHTML = '<p class="subtitle">No chunks retrieved.</p>'; return; }
+      box.innerHTML = items.map(it => `
+        <div class="citation-chip">
+          <strong>${it.title}</strong> (<code>${it.chunk_id}</code> • ${it.source_id} • <span class="badge">${it.epistemic_layer}</span> • ${it.permits_full_text_storage ? 'Full-Text' : 'Metadata/Abstract Only'})
+          <div class="subtitle">${(it.chunk_text || '').slice(0, 220)}...</div>
+        </div>
+      `).join('');
     }
 
     async function searchResearchLibrary() {
       const q = document.getElementById('research-search-input').value.trim() || 'attention';
       const resp = await fetch(`/api/v1/search?q=${encodeURIComponent(q)}&limit=6`);
       const data = await resp.json();
-      const box = document.getElementById('research-search-results');
-      const items = data.items || [];
-      if (!items.length) {
-        box.innerHTML = '<p class="subtitle">No matching resources found for this query.</p>';
-        return;
-      }
-      box.innerHTML = items.map(item => `
+      document.getElementById('research-search-results').innerHTML = (data.items || []).map(item => `
         <div class="citation-chip">
-          <strong>${item.title}</strong> (<code>${item.resource_id}</code> • <code>${item.source_id}</code>)
-          <div class="subtitle">${item.summary || item.snippet || ''}</div>
+          <strong>${item.title}</strong> (<code>${item.resource_id}</code> • <code>${item.source_id}</code> • ${item.permits_full_text_storage ? 'Open Full-Text' : 'Metadata Only'})
+          <div class="subtitle">${item.abstract_or_description || 'Verified catalog metadata record (no full-text body stored).'}</div>
         </div>
+      `).join('') || '<p class="subtitle">No matching resources found.</p>';
+    }
+
+    async function loadAgentsAndRuns() {
+      const [provResp, agResp, runsResp] = await Promise.all([
+        fetch('/api/v1/system/providers'),
+        fetch('/api/v1/agents?include_platform_intelligence=true'),
+        fetch('/api/v1/platform/runs?limit=15')
+      ]);
+      const prov = await provResp.json();
+      const ag = await agResp.json();
+      const runs = await runsResp.json();
+      document.getElementById('provider-health-grid').innerHTML = Object.entries(prov.roles || {}).map(([role, info]) => `
+        <div class="stat-box"><strong>${role.toUpperCase()}</strong>
+        <div class="subtitle">Provider: <code>${info.provider}</code> • Model: <code>${info.model}</code></div>
+        <span class="badge ${info.configured ? 'ACTIVE' : 'PRACTICING'}">${info.configured ? 'Configured' : 'Fallback Mode'}</span></div>
+      `).join('');
+      document.getElementById('agents-catalog-grid').innerHTML = (ag.agents || []).map(a => `
+        <div class="stat-box"><strong>${a.display_name}</strong> <span class="badge ACTIVE">${a.capability}</span>
+        <p class="subtitle">${a.responsibility || a.purpose || ''}</p></div>
+      `).join('');
+      document.getElementById('workflow-runs-container').innerHTML = (runs.runs || []).length
+        ? `<table class="data-table"><thead><tr><th>Run ID</th><th>Capability</th><th>Status</th><th>Updated</th></tr></thead><tbody>${runs.runs.map(r => `<tr><td><code>${r.run_id}</code></td><td>${r.capability || r.workflow_name}</td><td><span class="badge COMPLETED">${r.status}</span></td><td class="subtitle">${r.updated_at || r.created_at || ''}</td></tr>`).join('')}</tbody></table>`
+        : '<p class="subtitle">No workflow runs recorded yet.</p>';
+    }
+
+    async function loadLabView() {
+      const [preResp, histResp, sylResp] = await Promise.all([
+        fetch('/api/v1/lab/presets'),
+        fetch(`/api/v1/lab/history?learner_id=${encodeURIComponent(getLearnerId())}&limit=5`, { headers: authHeaders() }),
+        fetch('/api/v1/platform/syllabus-coverage')
+      ]);
+      const preData = await preResp.json();
+      const histData = await histResp.json();
+      const sylData = await sylResp.json();
+      labPresets = preData.presets || [];
+      const sel = document.getElementById('lab-preset-select');
+      if (sel && !sel.options.length) {
+        sel.innerHTML = labPresets.map(p => `<option value="${p.preset_id}">${p.title}</option>`).join('');
+      }
+      renderLabParameterForm();
+      document.getElementById('lab-history-list').innerHTML = (histData.experiments || []).map(e =>
+        `<div class="citation-chip"><code>${e.experiment_id}</code> <strong>${e.preset_id}</strong> — ${e.result.observation || ''}</div>`
+      ).join('') || '<p class="subtitle">No experiments run yet.</p>';
+      document.getElementById('lab-domains-list').innerHTML = (sylData.domains || []).slice(0, 4).map(d =>
+        `<div class="stat-box" style="margin-bottom:0.5rem;"><strong>${d.order}. ${d.title}</strong> <span class="badge">${d.readiness_status}</span><div class="subtitle">${d.description}</div></div>`
+      ).join('');
+    }
+
+    function renderLabParameterForm() {
+      const pid = document.getElementById('lab-preset-select').value;
+      const preset = labPresets.find(p => p.preset_id === pid) || labPresets[0];
+      const box = document.getElementById('lab-params-form');
+      if (!preset || !box) return;
+      const defaults = preset.default_parameters || {};
+      box.innerHTML = `<p class="subtitle">${preset.description}</p>` + Object.entries(defaults).map(([k, v]) => `
+        <label for="lab-param-${k}">${k}</label>
+        <input id="lab-param-${k}" type="${typeof v === 'number' ? 'number' : 'text'}" step="any" value="${v}" />
       `).join('');
     }
 
-    /* ====================================================================
-       AI AGENTS View Functions
-       ==================================================================== */
-    async function loadAgentsAndRuns() {
-      const agResp = await fetch('/api/v1/agents?include_platform_intelligence=true');
-      const agData = await agResp.json();
-      const agents = agData.agents || [];
-      const grid = document.getElementById('agents-catalog-grid');
-      if (grid) {
-        grid.innerHTML = agents.map(a => `
-          <div class="stat-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>${a.display_name}</strong>
-              <span class="badge ACTIVE">${a.capability}</span>
-            </div>
-            <p class="subtitle" style="margin:0.35rem 0;">${a.responsibility}</p>
-            <div class="subtitle"><strong>Allowed Tools:</strong> ${(a.allowed_tools || []).map(t => `<code>${t}</code>`).join(', ')}</div>
-          </div>
-        `).join('');
+    async function runLabExperiment() {
+      const pid = document.getElementById('lab-preset-select').value;
+      const preset = labPresets.find(p => p.preset_id === pid) || labPresets[0];
+      const parameters = {};
+      for (const [k, v] of Object.entries((preset && preset.default_parameters) || {})) {
+        const el = document.getElementById('lab-param-' + k);
+        if (el) parameters[k] = typeof v === 'number' ? Number(el.value) : el.value;
       }
-
-      const runsResp = await fetch('/api/v1/platform/runs?limit=15');
-      const runsData = await runsResp.json();
-      const runs = runsData.runs || [];
-      const runsBox = document.getElementById('workflow-runs-container');
-      if (runsBox) {
-        if (!runs.length) {
-          runsBox.innerHTML = '<p class="subtitle">No workflow runs recorded yet. Generate a curriculum or ask an agent to populate traces.</p>';
-        } else {
-          runsBox.innerHTML = `
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Run ID</th>
-                  <th>Workflow</th>
-                  <th>Status</th>
-                  <th>Steps</th>
-                  <th>Created At</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${runs.map(r => `
-                  <tr>
-                    <td><code>${r.run_id}</code></td>
-                    <td><strong>${r.workflow_name}</strong></td>
-                    <td><span class="badge ${r.status === 'COMPLETED' ? 'COMPLETED' : 'PRACTICING'}">${r.status}</span></td>
-                    <td>${(r.steps || []).length || r.step_count || 0} steps</td>
-                    <td class="subtitle">${r.created_at || r.started_at || ''}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          `;
-        }
+      const resp = await fetch('/api/v1/lab/run', {
+        method: 'POST',
+        headers: authHeaders({'Content-Type': 'application/json'}),
+        body: JSON.stringify({ learner_id: getLearnerId(), preset_id: pid, parameters, lesson_id: currentLessonId })
+      });
+      const data = await resp.json();
+      const resBox = document.getElementById('lab-result-container');
+      const chartBox = document.getElementById('lab-chart-container');
+      if (!resp.ok || !data.experiment) {
+        resBox.innerHTML = `<div class="error-banner">${data.detail || 'Lab execution failed'}</div>`;
+        return;
       }
+      const res = data.experiment.result;
+      resBox.innerHTML = `<div class="disclaimer"><strong>Observation:</strong> ${res.observation || ''}</div><pre>${JSON.stringify(res, null, 2)}</pre>`;
+      const pts = res.trajectory || res.plot_series || [];
+      if (pts.length > 1) {
+        const ys = pts.map(p => Number(p.loss !== undefined ? p.loss : (p.mse_loss !== undefined ? p.mse_loss : p.activation)));
+        const maxY = Math.max(...ys, 0.01);
+        const minY = Math.min(...ys, 0.0);
+        const span = Math.max(0.01, maxY - minY);
+        const coords = ys.map((y, idx) => `${(20 + (idx / (ys.length - 1)) * 380).toFixed(1)},${(120 - ((y - minY) / span) * 95).toFixed(1)}`).join(' ');
+        chartBox.innerHTML = `<svg viewBox="0 0 420 140" width="100%" height="140" role="img" aria-label="Lab metric plot"><rect x="2" y="2" width="416" height="136" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.25"/><polyline fill="none" stroke="#C84B31" stroke-width="2.5" points="${coords}"/><text x="20" y="18" font-size="11" fill="currentColor">max=${maxY.toFixed(3)}</text><text x="20" y="132" font-size="11" fill="currentColor">min=${minY.toFixed(3)}</text></svg>`;
+      } else {
+        chartBox.innerHTML = '';
+      }
+      loadLabView();
     }
 
-    /* ====================================================================
-       LAB View Functions
-       ==================================================================== */
-    async function loadLabView() {
-      const sylResp = await fetch('/api/v1/platform/syllabus-coverage');
-      const sylData = await sylResp.json();
-      const box = document.getElementById('lab-domains-list');
-      if (!box || !sylData.domains) return;
-      box.innerHTML = sylData.domains.map(d => {
-        return `
-          <div class="card" style="margin-bottom:0.85rem;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <h3 style="margin:0;border:none;">${d.order}. ${d.title}</h3>
-              <span class="badge ${d.readiness_status === 'PRIMARY_CHUNK_BACKED' ? 'COMPLETED' : 'PRACTICING'}">${d.readiness_status}</span>
-            </div>
-            <p class="subtitle">${d.description}</p>
-            <div class="grid-2">
-              <div>
-                <strong>Supported Pedagogical Depths:</strong>
-                <div>${(d.supported_depths || []).map(dep => `<code>${dep}</code>`).join(' &rarr; ')}</div>
-              </div>
-              <div>
-                <strong>Linked DAG Concepts &amp; Sources:</strong>
-                <div>Concepts: ${(d.concepts || []).map(c => `<code>${c.concept_id}</code> (${c.active_chunk_count} chunks)`).join(', ')}</div>
-                <div class="subtitle">Sources: ${(d.primary_sources || []).join(', ')}</div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    /* ====================================================================
-       PLATFORM INTELLIGENCE View Functions
-       ==================================================================== */
     function askPresetPlatformQuestion(questionText) {
-      const input = document.getElementById('platform-intel-question-input');
-      if (input) input.value = questionText;
+      document.getElementById('platform-intel-question-input').value = questionText;
       askPlatformIntelligence();
     }
 
     async function askPlatformIntelligence() {
-      const question = document.getElementById('platform-intel-question-input').value.trim();
+      const q = document.getElementById('platform-intel-question-input').value.trim();
       const box = document.getElementById('platform-intel-response-box');
       const resp = await fetch('/api/v1/platform/intelligence/ask', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({question: question})
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ question: q })
       });
       const data = await resp.json();
-      if (!resp.ok) {
-        box.innerHTML = `
-          <div class="disclaimer" style="border-color:var(--danger-border);color:var(--danger-text);background:var(--danger-bg);">
-            <strong>[${data.error ? data.error.code : 'REJECTED'}] ${data.title || 'Request Rejected'}:</strong>
-            ${data.detail || (data.error && data.error.message) || 'Mutating or invalid request refused.'}
-          </div>
-        `;
-        return;
-      }
-      const intel = data.intelligence_response || data.intelligence || data;
-      box.innerHTML = `
-        <div class="card" style="background:var(--bg-surface-alt);">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
-            <strong>Topics: ${(intel.detected_topics || []).map(t => `<code>${t}</code>`).join(', ')}</strong>
-            <span class="badge COMPLETED">Read-Only Verified (${intel.run_id || 'trace'})</span>
-          </div>
-          <p style="margin-top:0.55rem;"><strong>Executive Summary:</strong> ${intel.executive_summary || intel.direct_answer || ''}</p>
-          <div class="grid-2">
-            <div>
-              <strong>Measured Platform Facts:</strong>
-              <ul>${(intel.measured_facts || []).map(f => `<li>${f}</li>`).join('')}</ul>
-              <strong>Derived Statistics:</strong>
-              <ul>${(intel.derived_statistics || []).map(s => `<li>${s}</li>`).join('')}</ul>
-            </div>
-            <div>
-              <strong>Actionable Recommendations:</strong>
-              <ul>${(intel.recommendations || []).map(r => `<li>${r}</li>`).join('')}</ul>
-              <strong>Unknown / Unavailable Telemetry:</strong>
-              <ul>${(intel.unknown_or_unavailable || []).map(u => `<li>${u}</li>`).join('')}</ul>
-            </div>
-          </div>
-          <div class="subtitle" style="margin-top:0.5rem;">
-            <strong>Evidence References:</strong> ${(intel.evidence_references || []).map(e => `<code>${e}</code>`).join(', ')}
-          </div>
-        </div>
-      `;
+      if (!resp.ok) { box.innerHTML = `<div class="error-banner">${data.detail || 'Rejected'}</div>`; return; }
+      const intel = data.intelligence_response || data;
+      box.innerHTML = `<div class="card" style="background:var(--bg-surface-alt);"><strong>Summary:</strong> ${intel.executive_summary || ''}<pre>${JSON.stringify(intel.measured_facts || [], null, 2)}</pre></div>`;
     }
 
     async function loadPlatformContextSnapshot() {
       const resp = await fetch('/api/v1/platform/context');
       const snap = await resp.json();
-      const box = document.getElementById('platform-context-snapshot-box');
-      if (!box || !snap.knowledge_store) return;
-      const ks = snap.knowledge_store;
-      const vs = snap.vector_store || {};
-      const lt = snap.learner_telemetry || {};
-      box.innerHTML = `
-        <div class="grid-3">
-          <div class="stat-box">
-            <div class="stat-label">Knowledge Store &amp; Sources</div>
-            <div class="stat-value">${ks.total_sources} Sources</div>
-            <div class="subtitle">${ks.extracted_primary_documents} extracted docs • ${ks.approved_uncollected_resources} seed backlog</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">RAG &amp; Vector Store</div>
-            <div class="stat-value">${ks.curriculum_ready_chunks} Chunks</div>
-            <div class="subtitle">Chroma Indexed: ${vs.indexed_chunk_count || 0} (${vs.collection_name || 'default'})</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Learner &amp; Assessment Telemetry</div>
-            <div class="stat-value">${lt.tracked_learners_count || 0} Learners</div>
-            <div class="subtitle">${lt.total_exercise_submissions || 0} exercise submissions</div>
-          </div>
-        </div>
-      `;
+      document.getElementById('platform-context-snapshot-box').innerHTML = `<pre>${JSON.stringify(snap.knowledge_store || snap, null, 2)}</pre>`;
     }
 
-    updateThemeToggleLabel();
+    async function bootstrapApp() {
+      updateThemeToggleLabel();
+      try {
+        const savedLearner = localStorage.getItem('ai_learning_learner_id');
+        if (savedLearner) document.getElementById('learner-id-input').value = savedLearner;
+      } catch (e) {}
+      await loadHomeDashboard();
+      try {
+        const lid = getLearnerId();
+        const dashResp = await fetch(`/api/v1/learners/${encodeURIComponent(lid)}/dashboard`, { headers: authHeaders() });
+        const dash = await dashResp.json();
+        if (dash.active_curriculum_id) {
+          const cResp = await fetch(`/api/v1/curricula/${encodeURIComponent(dash.active_curriculum_id)}`);
+          const cData = await cResp.json();
+          if (cData.curriculum) {
+            currentCurriculum = cData.curriculum;
+            document.getElementById('active-curriculum-badge').textContent = 'Curriculum: ' + currentCurriculum.curriculum_id;
+            await refreshProgress();
+            renderCurriculumSidebar();
+          }
+        }
+      } catch (e) {}
+    }
+
+    bootstrapApp();
   </script>
 </body>
 </html>

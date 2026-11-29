@@ -2024,6 +2024,410 @@ class LocalResearchLibraryAPI:
             ) from exc
 
     # ------------------------------------------------------------------
+    # Task 038 Production Learning Product, Security & Readiness Endpoints
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _extract_acting_learner_id(headers: Mapping[str, str] | None) -> str | None:
+        if not headers:
+            return None
+        for key, value in headers.items():
+            if str(key).lower() == "x-learner-id":
+                cleaned = str(value or "").strip()
+                return cleaned if cleaned else None
+        return None
+
+    def _enforce_rate_limit(self, key: str, *, cost: float = 1.0) -> None:
+        service = self._get_curriculum_service()
+        limiter = getattr(getattr(service.orchestrator, "provider_registry", None), "rate_limiter", None)
+        if limiter is None:
+            return
+        allowed, retry_after = limiter.allow(f"learner:{key}", cost=cost)
+        if not allowed:
+            raise APIError(
+                status=HTTPStatus.TOO_MANY_REQUESTS,
+                error_code="RATE_LIMIT_EXCEEDED",
+                title="Too Many Requests",
+                detail=f"Per-learner compute rate limit reached for {key!r}. Retry after {int(retry_after)}s.",
+                headers={"Retry-After": str(int(retry_after))},
+            )
+
+    @staticmethod
+    def _enforce_ownership(target_learner_id: str, acting_learner_id: str | None, resource_type: str) -> None:
+        from .learning_experience import assert_learner_ownership
+        from .platform import PlatformValidationError
+
+        try:
+            assert_learner_ownership(
+                target_learner_id=target_learner_id,
+                acting_learner_id=acting_learner_id,
+                resource_type=resource_type,
+            )
+        except PlatformValidationError as exc:
+            raise APIError(
+                status=HTTPStatus.FORBIDDEN,
+                error_code=exc.code,
+                title="Learner Authorization Denied",
+                detail=exc.message,
+            ) from exc
+
+    def _validate_learner_path_id(self, raw_learner_id: str) -> str:
+        from .learning_experience import _clean_learner_id
+        from .platform import PlatformValidationError
+
+        try:
+            return _clean_learner_id(raw_learner_id)
+        except PlatformValidationError as exc:
+            raise APIError(
+                status=HTTPStatus.BAD_REQUEST,
+                error_code=exc.code,
+                title="Invalid Learner Identifier",
+                detail=exc.message,
+            ) from exc
+
+    def get_readyz(self, *, instance: str = "/readyz") -> APIResponse:
+        """`GET /readyz`: Readiness probe checking SQLite, Chroma, progress store, and provider configuration."""
+        health = self.get_healthz(instance=instance).body
+        service = self._get_curriculum_service()
+        providers = service.orchestrator.provider_registry.get_provider_health()
+        progress_db_ready = Path(service.orchestrator.progress_store.db_path).is_file()
+        chroma_exists = Path(service.orchestrator.chroma_dir).is_dir()
+        ready = bool(health["database"]["initialized"]) and progress_db_ready
+        body = {
+            "status": "ready" if ready else "degraded",
+            "ready": ready,
+            "knowledge_database": health["database"],
+            "progress_database_ready": progress_db_ready,
+            "chroma_directory_present": chroma_exists,
+            "providers": providers,
+            "account_stage": "STAGE_1_PERSONAL",
+        }
+        return APIResponse(
+            status=HTTPStatus.OK if ready else HTTPStatus.SERVICE_UNAVAILABLE,
+            body=body,
+            headers={},
+        )
+
+    def get_system_providers_endpoint(self, query_string: str = "") -> APIResponse:
+        """`GET /api/v1/system/providers`: Return safe 5-role AI provider readiness & configuration."""
+        self._extract_single_params(query_string, allowed_keys=set())
+        service = self._get_curriculum_service()
+        return APIResponse(
+            status=HTTPStatus.OK,
+            body=service.orchestrator.provider_registry.get_provider_health(),
+            headers={},
+        )
+
+    def get_system_design_tokens_endpoint(self, query_string: str = "") -> APIResponse:
+        """`GET /api/v1/system/design-tokens`: Shared Scholarly Paper & Carbon Studio tokens for Web & Flutter."""
+        self._extract_single_params(query_string, allowed_keys=set())
+        from .webapp import DESIGN_SYSTEM_METADATA
+
+        return APIResponse(
+            status=HTTPStatus.OK,
+            body={
+                "api_version": "v1",
+                "mobile_ready": True,
+                "design_system": DESIGN_SYSTEM_METADATA,
+            },
+            headers={},
+        )
+
+    def get_openapi_spec_endpoint(self, query_string: str = "") -> APIResponse:
+        """`GET /api/v1/openapi.json`: Machine-readable OpenAPI 3.1 contract for Web and Flutter clients."""
+        self._extract_single_params(query_string, allowed_keys=set())
+        paths_spec = {
+            "/healthz": {"get": {"summary": "Liveness and knowledge schema check"}},
+            "/readyz": {"get": {"summary": "Full readiness and AI provider configuration check"}},
+            "/api/v1/system/providers": {"get": {"summary": "5-role AI provider configuration (secret-free)"}},
+            "/api/v1/system/design-tokens": {"get": {"summary": "Web and Flutter design system tokens"}},
+            "/api/v1/learners/{learner_id}/profile": {
+                "get": {"summary": "Retrieve learner profile"},
+                "put": {"summary": "Update learner profile and theme preferences"},
+            },
+            "/api/v1/learners/{learner_id}/dashboard": {"get": {"summary": "Executive learner home dashboard"}},
+            "/api/v1/learners/{learner_id}/goals": {
+                "get": {"summary": "List learner goals"},
+                "post": {"summary": "Create learning goal and personalized curriculum"},
+            },
+            "/api/v1/diagnostics/start": {"post": {"summary": "Start 7-domain prerequisite diagnostic"}},
+            "/api/v1/diagnostics/{diagnostic_id}": {"get": {"summary": "Get diagnostic session & results"}},
+            "/api/v1/diagnostics/{diagnostic_id}/submit": {"post": {"summary": "Submit diagnostic answers and score gaps"}},
+            "/api/v1/curricula/generate": {"post": {"summary": "Generate prerequisite-validated curriculum"}},
+            "/api/v1/curricula/{curriculum_id}": {"get": {"summary": "Retrieve curriculum plan"}},
+            "/api/v1/curricula/{curriculum_id}/lessons/{lesson_id}": {"get": {"summary": "Lesson studio detail + math perspectives"}},
+            "/api/v1/curricula/{curriculum_id}/lessons/{lesson_id}/teach": {"post": {"summary": "Ask Teaching Agent at selected depth"}},
+            "/api/v1/curricula/{curriculum_id}/lessons/{lesson_id}/assess": {"post": {"summary": "Evaluate exercise submission"}},
+            "/api/v1/curricula/{curriculum_id}/progress": {"get": {"summary": "Get persistent curriculum progress"}},
+            "/api/v1/curricula/{curriculum_id}/recommendations": {"get": {"summary": "Get evidence-grounded next recommendation"}},
+            "/api/v1/search": {"get": {"summary": "Deterministic metadata search"}},
+            "/api/v1/search/semantic": {"post": {"summary": "Hybrid vector chunk search with provenance"}},
+            "/api/v1/lab/presets": {"get": {"summary": "List controlled math & neural lab presets"}},
+            "/api/v1/lab/run": {"post": {"summary": "Execute controlled mathematical/neural experiment"}},
+            "/api/v1/lab/history": {"get": {"summary": "Retrieve learner experiment history"}},
+        }
+        return APIResponse(
+            status=HTTPStatus.OK,
+            body={
+                "openapi": "3.1.0",
+                "info": {
+                    "title": "AI Research Learning Platform API",
+                    "version": "1.0.0",
+                    "description": "API-first, mobile-ready contract consumed identically by the Web UI and future Flutter clients.",
+                },
+                "paths": paths_spec,
+            },
+            headers={},
+        )
+
+    def learner_profile_endpoint(
+        self,
+        raw_learner_id: str,
+        *,
+        method: str,
+        body: bytes | str | Mapping[str, Any] | None = None,
+        query_string: str = "",
+        acting_learner_id: str | None = None,
+    ) -> APIResponse:
+        self._extract_single_params(query_string, allowed_keys=set())
+        learner_id = self._validate_learner_path_id(raw_learner_id)
+        self._enforce_ownership(learner_id, acting_learner_id, "learner profile")
+        service = self._get_curriculum_service()
+        if method == "GET":
+            profile = service.product_store.get_or_create_profile(learner_id)
+            return APIResponse(status=HTTPStatus.OK, body={"profile": profile.to_dict()}, headers={})
+        payload = self._parse_json_object_body(body, required_hint="containing profile fields", allow_empty=True)
+        from .platform import PlatformValidationError
+
+        try:
+            updated = service.product_store.update_profile(
+                learner_id,
+                display_name=payload.get("display_name"),
+                existing_knowledge=payload.get("existing_knowledge"),
+                preferred_explanation_depth=payload.get("preferred_explanation_depth"),
+                theme=payload.get("theme"),
+                preferences=payload.get("preferences"),
+            )
+            return APIResponse(status=HTTPStatus.OK, body={"profile": updated.to_dict()}, headers={})
+        except PlatformValidationError as exc:
+            raise APIError(
+                status=HTTPStatus.BAD_REQUEST,
+                error_code=exc.code,
+                title="Profile Update Failed",
+                detail=exc.message,
+            ) from exc
+
+    def learner_dashboard_endpoint(
+        self,
+        raw_learner_id: str,
+        *,
+        query_string: str = "",
+        acting_learner_id: str | None = None,
+    ) -> APIResponse:
+        self._extract_single_params(query_string, allowed_keys=set())
+        learner_id = self._validate_learner_path_id(raw_learner_id)
+        self._enforce_ownership(learner_id, acting_learner_id, "learner dashboard")
+        service = self._get_curriculum_service()
+        dashboard = service.get_learner_dashboard(learner_id=learner_id)
+        return APIResponse(status=HTTPStatus.OK, body=dashboard, headers={})
+
+    def learner_goals_endpoint(
+        self,
+        raw_learner_id: str,
+        *,
+        method: str,
+        body: bytes | str | Mapping[str, Any] | None = None,
+        query_string: str = "",
+        acting_learner_id: str | None = None,
+    ) -> APIResponse:
+        self._extract_single_params(query_string, allowed_keys=set())
+        learner_id = self._validate_learner_path_id(raw_learner_id)
+        self._enforce_ownership(learner_id, acting_learner_id, "learning goals")
+        service = self._get_curriculum_service()
+        if method == "GET":
+            goals = service.product_store.list_goals(learner_id)
+            return APIResponse(status=HTTPStatus.OK, body={"learner_id": learner_id, "total": len(goals), "goals": goals}, headers={})
+        self._enforce_rate_limit(learner_id, cost=2.0)
+        payload = self._parse_json_object_body(body, required_hint="containing 'goal_text' or 'learner_goal'")
+        goal_text = payload.get("goal_text") if "goal_text" in payload else payload.get("learner_goal")
+        from .platform import PlatformValidationError
+
+        try:
+            res = service.generate_personalized_goal_curriculum(
+                learner_id=learner_id,
+                learner_goal=str(goal_text or ""),
+                existing_knowledge=payload.get("existing_knowledge"),
+                desired_depth=str(payload.get("desired_depth") or "research_level"),
+                diagnostic_id=payload.get("diagnostic_id"),
+            )
+            return APIResponse(status=HTTPStatus.CREATED, body=res, headers={})
+        except PlatformValidationError as exc:
+            raise APIError(
+                status=HTTPStatus.BAD_REQUEST,
+                error_code=exc.code,
+                title="Goal Creation Failed",
+                detail=exc.message,
+            ) from exc
+
+    def start_diagnostic_endpoint(
+        self,
+        *,
+        body: bytes | str | Mapping[str, Any] | None = None,
+        query_string: str = "",
+        acting_learner_id: str | None = None,
+    ) -> APIResponse:
+        self._extract_single_params(query_string, allowed_keys=set())
+        payload = self._parse_json_object_body(body, required_hint="optional 'learner_id'", allow_empty=True)
+        learner_id = self._validate_learner_path_id(payload.get("learner_id") or acting_learner_id or "default_learner")
+        self._enforce_ownership(learner_id, acting_learner_id, "diagnostic session")
+        service = self._get_curriculum_service()
+        session = service.diagnostic_service.start_diagnostic(
+            learner_id=learner_id,
+            goal_id=payload.get("goal_id"),
+            curriculum_id=payload.get("curriculum_id"),
+        )
+        return APIResponse(status=HTTPStatus.CREATED, body={"diagnostic": session}, headers={})
+
+    def get_diagnostic_endpoint(
+        self,
+        diagnostic_id: str,
+        *,
+        query_string: str = "",
+        acting_learner_id: str | None = None,
+    ) -> APIResponse:
+        self._extract_single_params(query_string, allowed_keys=set())
+        service = self._get_curriculum_service()
+        diag = service.product_store.get_diagnostic(diagnostic_id.strip())
+        if diag is None:
+            raise APIError(
+                status=HTTPStatus.NOT_FOUND,
+                error_code="DIAGNOSTIC_NOT_FOUND",
+                title="Diagnostic Session Not Found",
+                detail=f"Diagnostic {diagnostic_id!r} was not found.",
+            )
+        self._enforce_ownership(diag["learner_id"], acting_learner_id, "diagnostic session")
+        return APIResponse(status=HTTPStatus.OK, body={"diagnostic": diag}, headers={})
+
+    def submit_diagnostic_endpoint(
+        self,
+        diagnostic_id: str,
+        *,
+        body: bytes | str | Mapping[str, Any] | None = None,
+        query_string: str = "",
+        acting_learner_id: str | None = None,
+    ) -> APIResponse:
+        self._extract_single_params(query_string, allowed_keys=set())
+        payload = self._parse_json_object_body(body, required_hint="containing 'responses'")
+        service = self._get_curriculum_service()
+        from .platform import PlatformValidationError
+
+        try:
+            diag = service.diagnostic_service.submit_diagnostic(
+                diagnostic_id=diagnostic_id.strip(),
+                responses=payload.get("responses") or {},
+                acting_learner_id=acting_learner_id,
+            )
+            return APIResponse(status=HTTPStatus.OK, body={"diagnostic": diag}, headers={})
+        except PlatformValidationError as exc:
+            status = (
+                HTTPStatus.FORBIDDEN
+                if exc.code == "LEARNER_ACCESS_FORBIDDEN"
+                else (HTTPStatus.NOT_FOUND if exc.code == "DIAGNOSTIC_NOT_FOUND" else HTTPStatus.BAD_REQUEST)
+            )
+            raise APIError(
+                status=status,
+                error_code=exc.code,
+                title="Diagnostic Submission Failed",
+                detail=exc.message,
+            ) from exc
+
+    def semantic_search_endpoint(
+        self,
+        *,
+        body: bytes | str | Mapping[str, Any] | None = None,
+        query_string: str = "",
+    ) -> APIResponse:
+        """`POST /api/v1/search/semantic`: Hybrid chunk retrieval preserving provenance & license metadata."""
+        self._extract_single_params(query_string, allowed_keys=set())
+        payload = self._parse_json_object_body(body, required_hint="containing 'query'")
+        query_text = str(payload.get("query") or "").strip()
+        if not query_text or len(query_text) > MAX_SEARCH_QUERY_LENGTH:
+            raise APIError(
+                status=HTTPStatus.BAD_REQUEST,
+                error_code="INVALID_SEARCH_QUERY",
+                title="Invalid Search Query",
+                detail=f"query must be 1-{MAX_SEARCH_QUERY_LENGTH} characters.",
+            )
+        top_k = max(1, min(10, int(payload.get("top_k") or 4)))
+        service = self._get_curriculum_service()
+        chunks = service.orchestrator._search_knowledge_chunks(query_text=query_text, top_k=top_k)
+        reranked = service.orchestrator.provider_registry.reranking_provider.rerank(query_text, chunks, top_k=top_k)
+        results = []
+        for ch in reranked:
+            d = ch.to_dict()
+            d["permits_full_text_storage"] = ch.content_origin in ("Original source text", "ORIGINAL_SOURCE_TEXT", "RESOURCE_FULL_TEXT")
+            d["citation_display"] = f"{ch.title} ({ch.source_id}, {ch.license_status}, {ch.epistemic_layer})"
+            results.append(d)
+        return APIResponse(
+            status=HTTPStatus.OK,
+            body={
+                "query": query_text,
+                "returned_count": len(results),
+                "embedding_provider": service.orchestrator.provider_registry.embedding_provider.provider_name,
+                "reranker": service.orchestrator.provider_registry.reranking_provider.model_name,
+                "results": results,
+            },
+            headers={},
+        )
+
+    def lab_presets_endpoint(self, query_string: str = "") -> APIResponse:
+        self._extract_single_params(query_string, allowed_keys=set())
+        service = self._get_curriculum_service()
+        return APIResponse(status=HTTPStatus.OK, body={"presets": service.lab_service.list_presets()}, headers={})
+
+    def lab_run_endpoint(
+        self,
+        *,
+        body: bytes | str | Mapping[str, Any] | None = None,
+        query_string: str = "",
+        acting_learner_id: str | None = None,
+    ) -> APIResponse:
+        self._extract_single_params(query_string, allowed_keys=set())
+        payload = self._parse_json_object_body(body, required_hint="containing 'preset_id'")
+        learner_id = self._validate_learner_path_id(payload.get("learner_id") or acting_learner_id or "default_learner")
+        self._enforce_ownership(learner_id, acting_learner_id, "learning lab experiment")
+        self._enforce_rate_limit(learner_id, cost=1.0)
+        service = self._get_curriculum_service()
+        from .platform import PlatformValidationError
+
+        try:
+            record = service.lab_service.run_experiment(
+                learner_id=learner_id,
+                preset_id=str(payload.get("preset_id") or ""),
+                parameters=payload.get("parameters") or {},
+                curriculum_id=payload.get("curriculum_id"),
+                lesson_id=payload.get("lesson_id"),
+                persist=bool(payload.get("persist", True)),
+            )
+            return APIResponse(status=HTTPStatus.OK, body={"experiment": record}, headers={})
+        except PlatformValidationError as exc:
+            raise APIError(
+                status=HTTPStatus.BAD_REQUEST,
+                error_code=exc.code,
+                title="Learning Lab Execution Failed",
+                detail=exc.message,
+            ) from exc
+
+    def lab_history_endpoint(self, query_string: str = "", *, acting_learner_id: str | None = None) -> APIResponse:
+        params = self._extract_single_params(query_string, allowed_keys={"learner_id", "limit"})
+        learner_id = self._validate_learner_path_id(params.get("learner_id") or acting_learner_id or "default_learner")
+        self._enforce_ownership(learner_id, acting_learner_id, "learning lab history")
+        limit = max(1, min(50, int(params.get("limit") or 15)))
+        service = self._get_curriculum_service()
+        items = service.product_store.list_lab_history(learner_id, limit=limit)
+        return APIResponse(status=HTTPStatus.OK, body={"learner_id": learner_id, "total": len(items), "experiments": items}, headers={})
+
+    # ------------------------------------------------------------------
     # Request Dispatcher (HTTP & in-process testing)
     # ------------------------------------------------------------------
 
@@ -2032,11 +2436,12 @@ class LocalResearchLibraryAPI:
         method: str,
         raw_target: str,
         body: bytes | str | Mapping[str, Any] | None = None,
+        headers: Mapping[str, str] | None = None,
     ) -> APIResponse:
-        """Dispatch an HTTP request (`method`, `raw_target`, optional `body`) and return an `APIResponse`.
+        """Dispatch an HTTP request (`method`, `raw_target`, optional `body`, `headers`) and return an `APIResponse`.
 
         Guarantees consistent JSON responses, RFC 9457 error envelopes on failure,
-        strictly read-only `GET` handling on library routes, and controlled `POST`
+        strictly read-only `GET` handling on library routes, and controlled `POST`/`PUT`
         handling on interactive platform workflow endpoints.
         """
         parsed = urlsplit(raw_target or "/")
@@ -2044,9 +2449,89 @@ class LocalResearchLibraryAPI:
         if len(path) > 1 and path.endswith("/"):
             path = path.rstrip("/")
         query_string = parsed.query or ""
+        acting_learner_id = self._extract_acting_learner_id(headers)
 
         try:
             upper_method = (method or "").strip().upper()
+
+            # --- Task 038 System, Learner Profile, Goal, Diagnostic, Search & Lab Routes ---
+            if path == "/readyz":
+                if upper_method != "GET":
+                    raise APIError(status=HTTPStatus.METHOD_NOT_ALLOWED, error_code="METHOD_NOT_ALLOWED", title="Method Not Allowed", detail=f"Only GET is supported on {path!r}.", headers={"Allow": "GET"})
+                self._extract_single_params(query_string, allowed_keys=set())
+                return self.get_readyz(instance=path)
+
+            if path == "/api/v1/openapi.json" and upper_method == "GET":
+                return self.get_openapi_spec_endpoint(query_string)
+            if path == "/api/v1/system/providers" and upper_method == "GET":
+                return self.get_system_providers_endpoint(query_string)
+            if path == "/api/v1/system/design-tokens" and upper_method == "GET":
+                return self.get_system_design_tokens_endpoint(query_string)
+
+            learner_profile_match = re.fullmatch(r"/api/v1/learners/([^/]+)/profile", path)
+            if learner_profile_match:
+                if upper_method not in ("GET", "PUT"):
+                    raise APIError(status=HTTPStatus.METHOD_NOT_ALLOWED, error_code="METHOD_NOT_ALLOWED", title="Method Not Allowed", detail=f"Only GET/PUT supported on {path!r}.", headers={"Allow": "GET, PUT"})
+                return self.learner_profile_endpoint(
+                    unquote(learner_profile_match.group(1)),
+                    method=upper_method,
+                    body=body,
+                    query_string=query_string,
+                    acting_learner_id=acting_learner_id,
+                )
+
+            learner_dash_match = re.fullmatch(r"/api/v1/learners/([^/]+)/dashboard", path)
+            if learner_dash_match:
+                if upper_method != "GET":
+                    raise APIError(status=HTTPStatus.METHOD_NOT_ALLOWED, error_code="METHOD_NOT_ALLOWED", title="Method Not Allowed", detail=f"Only GET supported on {path!r}.", headers={"Allow": "GET"})
+                return self.learner_dashboard_endpoint(
+                    unquote(learner_dash_match.group(1)),
+                    query_string=query_string,
+                    acting_learner_id=acting_learner_id,
+                )
+
+            learner_goals_match = re.fullmatch(r"/api/v1/learners/([^/]+)/goals", path)
+            if learner_goals_match:
+                if upper_method not in ("GET", "POST"):
+                    raise APIError(status=HTTPStatus.METHOD_NOT_ALLOWED, error_code="METHOD_NOT_ALLOWED", title="Method Not Allowed", detail=f"Only GET/POST supported on {path!r}.", headers={"Allow": "GET, POST"})
+                return self.learner_goals_endpoint(
+                    unquote(learner_goals_match.group(1)),
+                    method=upper_method,
+                    body=body,
+                    query_string=query_string,
+                    acting_learner_id=acting_learner_id,
+                )
+
+            if path == "/api/v1/diagnostics/start":
+                if upper_method != "POST":
+                    raise APIError(status=HTTPStatus.METHOD_NOT_ALLOWED, error_code="METHOD_NOT_ALLOWED", title="Method Not Allowed", detail="Only POST supported.", headers={"Allow": "POST"})
+                return self.start_diagnostic_endpoint(body=body, query_string=query_string, acting_learner_id=acting_learner_id)
+
+            diag_submit_match = re.fullmatch(r"/api/v1/diagnostics/([^/]+)/submit", path)
+            if diag_submit_match:
+                if upper_method != "POST":
+                    raise APIError(status=HTTPStatus.METHOD_NOT_ALLOWED, error_code="METHOD_NOT_ALLOWED", title="Method Not Allowed", detail="Only POST supported.", headers={"Allow": "POST"})
+                return self.submit_diagnostic_endpoint(unquote(diag_submit_match.group(1)), body=body, query_string=query_string, acting_learner_id=acting_learner_id)
+
+            diag_get_match = re.fullmatch(r"/api/v1/diagnostics/([^/]+)", path)
+            if diag_get_match:
+                if upper_method != "GET":
+                    raise APIError(status=HTTPStatus.METHOD_NOT_ALLOWED, error_code="METHOD_NOT_ALLOWED", title="Method Not Allowed", detail="Only GET supported.", headers={"Allow": "GET"})
+                return self.get_diagnostic_endpoint(unquote(diag_get_match.group(1)), query_string=query_string, acting_learner_id=acting_learner_id)
+
+            if path == "/api/v1/search/semantic":
+                if upper_method != "POST":
+                    raise APIError(status=HTTPStatus.METHOD_NOT_ALLOWED, error_code="METHOD_NOT_ALLOWED", title="Method Not Allowed", detail="Only POST supported.", headers={"Allow": "POST"})
+                return self.semantic_search_endpoint(body=body, query_string=query_string)
+
+            if path == "/api/v1/lab/presets" and upper_method == "GET":
+                return self.lab_presets_endpoint(query_string)
+            if path == "/api/v1/lab/run":
+                if upper_method != "POST":
+                    raise APIError(status=HTTPStatus.METHOD_NOT_ALLOWED, error_code="METHOD_NOT_ALLOWED", title="Method Not Allowed", detail="Only POST supported.", headers={"Allow": "POST"})
+                return self.lab_run_endpoint(body=body, query_string=query_string, acting_learner_id=acting_learner_id)
+            if path == "/api/v1/lab/history" and upper_method == "GET":
+                return self.lab_history_endpoint(query_string, acting_learner_id=acting_learner_id)
 
             if path == "/api/v1/curricula/generate":
                 if upper_method != "POST":
@@ -2057,6 +2542,7 @@ class LocalResearchLibraryAPI:
                         detail=f"Method {upper_method!r} is not allowed on {path!r}; only 'POST' is supported.",
                         headers={"Allow": "POST"},
                     )
+                self._enforce_rate_limit(acting_learner_id or "default_learner", cost=2.0)
                 return self.generate_curriculum_endpoint(body=body, query_string=query_string)
 
             if path == "/api/v1/platform/intelligence/ask":
@@ -2087,6 +2573,11 @@ class LocalResearchLibraryAPI:
                 cid = unquote(lesson_action_match.group(1))
                 lid = unquote(lesson_action_match.group(2))
                 action = lesson_action_match.group(3)
+                parsed_body = self._parse_json_object_body(body, required_hint="JSON payload", allow_empty=(action == "open"))
+                target_lid = str(parsed_body.get("learner_id") or acting_learner_id or "default_learner")
+                self._enforce_ownership(target_lid, acting_learner_id, f"lesson {action}")
+                if action in ("teach", "assess"):
+                    self._enforce_rate_limit(target_lid, cost=1.0)
                 if action == "open":
                     return self.open_lesson_endpoint(cid, lid, body=body, query_string=query_string)
                 if action == "teach":
@@ -2194,6 +2685,9 @@ class LocalResearchLibraryAPI:
             if lesson_detail_match:
                 cid = unquote(lesson_detail_match.group(1))
                 lid = unquote(lesson_detail_match.group(2))
+                q_params = self._extract_single_params(query_string, allowed_keys={"learner_id"})
+                if "learner_id" in q_params:
+                    self._enforce_ownership(q_params["learner_id"], acting_learner_id, "lesson detail")
                 return self.get_lesson_detail_endpoint(cid, lid, query_string)
 
             if path.startswith("/api/v1/curricula/"):
@@ -2217,6 +2711,9 @@ class LocalResearchLibraryAPI:
                             title="Endpoint Not Found",
                             detail=f"No API route matches {path!r}.",
                         )
+                    q_params = self._extract_single_params(query_string, allowed_keys={"learner_id"})
+                    if "learner_id" in q_params:
+                        self._enforce_ownership(q_params["learner_id"], acting_learner_id, "curriculum progress")
                     return self.get_curriculum_progress_endpoint(cid, query_string)
                 if remainder.endswith("/recommendations"):
                     cid = remainder[: -len("/recommendations")]
@@ -2227,6 +2724,9 @@ class LocalResearchLibraryAPI:
                             title="Endpoint Not Found",
                             detail=f"No API route matches {path!r}.",
                         )
+                    q_params = self._extract_single_params(query_string, allowed_keys={"learner_id"})
+                    if "learner_id" in q_params:
+                        self._enforce_ownership(q_params["learner_id"], acting_learner_id, "curriculum recommendations")
                     return self.get_curriculum_recommendations_endpoint(cid, query_string)
                 if "/" in remainder or not remainder:
                     raise APIError(
@@ -2292,7 +2792,7 @@ def _make_http_handler(api: LocalResearchLibraryAPI) -> type[BaseHTTPRequestHand
                         raw_body = self.rfile.read(min(content_len, 1_048_576))
                 except ValueError:
                     raw_body = None
-            response = api.handle_request(method, self.path, body=raw_body)
+            response = api.handle_request(method, self.path, body=raw_body, headers=self.headers)
             payload = response.to_payload_bytes()
             self.send_response(response.status)
             self.send_header("Content-Type", response.content_type)

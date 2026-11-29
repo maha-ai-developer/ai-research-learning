@@ -80,3 +80,5 @@ See the detailed architecture specifications and Architecture Decision Records (
 - [ADR-0006: Evaluation and Mastery Verification](architecture/decisions/0006-evaluation-and-mastery-verification.md)
 - [ADR-0007: Local-First RAG, Chroma, and Multi-Provider Architecture](architecture/decisions/0007-local-first-rag-chroma-and-multi-provider-architecture.md)
 - [ADR-0008: Agent-First Learning Platform and Curriculum Slice](architecture/decisions/0008-agent-first-learning-platform-and-curriculum-slice.md)
+- [API-First & Mobile-Ready Flutter Contract (Task 038)](API_AND_FLUTTER_CONTRACT.md)
+- [Operations, Provider Configuration & Backup Guide (Task 038)](OPERATIONS_AND_BACKUP.md)
